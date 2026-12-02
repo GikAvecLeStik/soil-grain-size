@@ -1,1 +1,4 @@
 id,fecha,responsable,description,atributos,modelo,perdida,cv_emd,cv_std,leaderboard_publico,notas
+1,2026-12-01,gik,Baseline: resnet18 congelado + Ridge,"resnet18 congelado, embeddings 512d, media por muestra, 224px",Ridge (CNN congelado),MSE (Ridge),53.6739,16.5517,,GroupKFold por muestra; test con iPhones no vistos en train.
+2,2026-12-01,gik,Fine-tuning completo: resnet18 + pérdida EMD,"resnet18 fine-tuned completo, 224px, augmentación, media por muestra",resnet18 fine-tuned,EMD ponderada log (weighted L1),106.8646,17.0321,,GroupKFold por muestra; 15 épocas por fold; descartado por peor que baseline.
+3,2026-12-01,gik,Fine-tuning layer4 + cabeza monótona,"resnet18, layer4 descongelada, cabeza monótona, 224px, augmentación",resnet18 (layer4) + cabeza monótona,EMD ponderada log (weighted L1),42.3409,16.3961,,GroupKFold por muestra; 20 épocas; BN del backbone en eval; test con iPhones no vistos.

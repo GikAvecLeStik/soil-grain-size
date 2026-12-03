@@ -1,17 +1,81 @@
 [project]
 name = "soil-grain-size"
 version = "0.1.0"
+description = "Predicción de distribuciones granulométricas de suelo a partir de fotografías."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Jesus Flores Lacarra", email = "jss.263.fsc@gmail.com" },
+    # Pongan sus nombres y correos
+]
+# Versión mínima de Python compatible con el proyecto.
 requires-python = ">=3.11"
+keywords = ["soil", "grain-size", "computer-vision", "kaggle"]
+# Los mínimos se declaran aquí; las versiones resueltas se conservan en uv.lock.
 dependencies = [
-    "ipykernel>=7.4.0",
-    "jupyter>=1.1.1",
     "kaggle>=2.2.5",
     "matplotlib>=3.11.2",
     "numpy>=2.4.6",
     "pandas>=3.1.1",
     "pillow>=13.0.0",
     "scikit-learn>=1.9.1",
+]
+
+[project.urls]
+Competition = "https://www.kaggle.com/competitions/soil-grain-size-from-photos/"
+Course = "https://ml-unison.github.io/proyecto/"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+    "ty>=1.0.0",
+]
+notebooks = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+]
+# Activar con --group vision cuando se utilicen modelos de redes neuronales.
+vision = [
     "timm>=1.0.31",
     "torch>=2.15.0",
     "torchvision>=0.29.2",
 ]
+
+[tool.uv]
+# Proyecto de investigación con scripts y libretas, sin distribución instalable.
+package = false
+default-groups = ["dev", "notebooks"]
+
+[tool.ruff]
+# Comprobar la versión mínima declarada, aunque el entorno use Python 3.14.
+target-version = "py311"
+line-length = 88
+extend-exclude = ["leaderboard"]
+
+[tool.ruff.lint]
+# Errores básicos, imports, modernización y errores frecuentes de Python.
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# Las libretas pueden preparar rutas antes de importar módulos locales.
+"*.ipynb" = ["E402"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.ty.environment]
+python-version = "3.11"
+# src es un paquete importado desde la raíz del repositorio.
+root = ["."]
+
+[tool.ty.src]
+include = ["src", "datos/descargar.py", "tests"]
+
+[tool.ty.terminal]
+error-on-warning = true

@@ -9,8 +9,12 @@ submission.csv
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+.ruff_cache/
 *.pyc
 
 # OS / editor
 .DS_Store
 .vscode/
+
+# Agents
+AGENTS.md

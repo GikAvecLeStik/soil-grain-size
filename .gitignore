@@ -3,18 +3,41 @@ datos/*
 !datos/descargar.py
 !datos/.gitkeep
 *.npy
+*.npz
+*.zip
 submission.csv
 
-# Python
+# Credentials and secrets
+.env
+.env.*
+.kaggle/
+kaggle.json
+access_token
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.pkl
+*.joblib
+
+# Python and caches
 .venv/
 __pycache__/
 .ipynb_checkpoints/
 .ruff_cache/
+.pytest_cache/
+.cache/
 *.pyc
 
-# OS / editor
+# OS / editor / temporary artifacts
 .DS_Store
+Thumbs.db
 .vscode/
+*.tmp
+*.log
 
 # Agents
 AGENTS.md

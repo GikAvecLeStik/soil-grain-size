@@ -54,16 +54,19 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
 - [x] **ENV-03** Incorporar y configurar Ruff y ty.
 - [x] **ENV-04** Comprobar importaciones básicas y coherencia del bloqueo.
       Evidencia: comprobaciones de uv realizadas durante la preparación del entorno.
-- [ ] **ENV-05** Resolver los hallazgos de calidad existentes.
-  - [ ] Ordenar imports en `01_preprocesamiento.ipynb` y `03_eda.ipynb`.
-  - [ ] Revisar la variable de bucle no utilizada en preprocesamiento (`B007`).
-  - [ ] Revisar la captura de `p` en la lambda de percentiles del EDA (`B023`).
-  - [ ] Aplicar y revisar formato en los archivos señalados por Ruff.
-  - [ ] Ejecutar Ruff y ty sobre el alcance completo configurado.
-- [ ] **ENV-06** Comprobar la instalación desde un clon limpio y documentar
-      cualquier paso manual necesario.
-- [ ] **ENV-07** Revisar `.gitignore` antes de cada entrega: excluir datos,
-      credenciales, cachés, pesos y artefactos temporales.
+- [x] **ENV-05** Resolver los hallazgos de calidad existentes (07/12/2026).
+  - [x] Ordenar imports en `01_preprocesamiento.ipynb` y `03_eda.ipynb` (y también en `04` y `05`).
+  - [x] Revisar la variable de bucle no utilizada en preprocesamiento (`B007`).
+  - [x] Revisar la captura de `p` en la lambda de percentiles del EDA (`B023`).
+  - [x] Aplicar y revisar formato en los archivos señalados por Ruff.
+  - [x] Ejecutar Ruff y ty sobre el alcance completo configurado.
+  - Evidencia: `ruff check .` (`All checks passed!`), `ruff format --check .` (`16 files already formatted`), `ty check` (`All checks passed!`), `unittest` (12/12 OK) y `doctest` de `src/metrica.py` OK.
+- [x] **ENV-06** Comprobar la instalación desde un clon limpio y documentar
+      cualquier paso manual necesario (07/12/2026).
+  - Evidencia: copia limpia de archivos rastreados en `5c7cbd3` (sin `.venv/` ni datos) instalada desde cero con `uv 0.13.12` (`--offline` usando caché local de uv): `uv lock --check`, `uv sync --locked` (124 paquetes), importaciones base + `src.metrica`, `ty check`, `unittest` (12/12 OK), `doctest` y `uv sync --locked --group vision` (16 paquetes adicionales: `torch`, `torchvision`, `timm`). Pasos manuales documentados en [DEVELOPMENT.md](DEVELOPMENT.md).
+- [x] **ENV-07** Revisar `.gitignore` antes de cada entrega: excluir datos,
+      credenciales, cachés, pesos y artefactos temporales (07/12/2026).
+  - Evidencia: auditoría con `git ls-files` (0 archivos sensibles/datos/pesos rastreados), actualización de [.gitignore](.gitignore) con reglas para credenciales, pesos de modelos, cachés y temporales, y verificación con `git check-ignore -v` (respetando `!datos/descargar.py` y `!datos/.gitkeep`).
 
 ## Etapa 3. Datos y preprocesamiento
 

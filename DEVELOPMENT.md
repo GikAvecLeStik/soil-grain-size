@@ -168,10 +168,9 @@ La configuración está en `pyproject.toml`. Las correcciones automáticas
 requieren revisión; las comprobaciones estáticas no verifican la métrica
 oficial, la ausencia de fugas ni los resultados experimentales.
 
-Estado observado al incorporar las herramientas: ty pasó; Ruff detectó cuatro
-incidencias en las libretas y cuatro archivos pendientes de formato. Estos
-hallazgos no se corrigieron en esa tarea. Una instalación correcta puede
-reproducir esos fallos de calidad del código existente.
+Estado observado tras resolver los hallazgos de calidad (`ENV-05`, 07/12/2026):
+`ruff check .`, `ruff format --check .`, `ty check`, las 12 pruebas unitarias y
+el `doctest` de `src/metrica.py` pasan sin errores.
 
 ## 7. Datos y credenciales
 
@@ -179,7 +178,18 @@ La instalación del entorno no necesita credenciales. Para obtener los datos,
 configurar la autenticación siguiendo la
 [documentación oficial del CLI de Kaggle](https://github.com/Kaggle/kaggle-cli),
 fuera del repositorio, y aceptar personalmente las reglas en Kaggle cuando
-corresponda. Después:
+corresponda. Pasos manuales comprobados al preparar una máquina nueva:
+
+- Tras instalar `uv` en Windows, abrir una terminal nueva (o reiniciar el
+  editor si se usa terminal integrada) para recargar `PATH`.
+- Autenticar el CLI de Kaggle mediante `uv run --locked kaggle auth login`
+  (OAuth en navegador) o configurando `KAGGLE_API_TOKEN` / credenciales locales
+  fuera del repositorio.
+- Ejecutar `libretas/01_preprocesamiento.ipynb` antes que
+  `libretas/02_limpieza.ipynb` para generar `datos/procesado/entrenamiento.csv`
+  y `datos/procesado/test.csv`.
+
+Después de configurar credenciales y aceptar las reglas en Kaggle:
 
 ```bash
 uv run --locked python datos/descargar.py

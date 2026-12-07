@@ -4,11 +4,15 @@
 
 | Archivo o recurso                              | Contenido                                                                                                                                                           |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `train.csv`                                    | Distribuciones granulométricas acumuladas de las 24 muestras de entrenamiento; una fila por muestra.                                                                |
-| `test.csv`                                     | Identificadores de las muestras que se deben predecir, sin sus distribuciones reales.                                                                               |
+| `Training_labels_updated.csv`                  | Distribuciones granulométricas acumuladas de las 24 muestras de entrenamiento; una fila por muestra. |
 | `sample_submission.csv`                        | Plantilla de entrega con todos los identificadores de prueba y predicciones de ejemplo.                                                                             |
-| Carpetas de imágenes de entrenamiento y prueba | Varias fotografías por muestra. La descripción original las identifica como `All_Photos_training/test`; comprobar las rutas exactas después de descargar los datos. |
-| `ppm.csv`                                      | Resolución en píxeles por milímetro (PPM) y especificaciones técnicas de cada cámara.                                                                               |
+| `Training-All_Photos_updated/Training-All_Photos_updated/` | 127 fotografías de entrenamiento. |
+| `Test_All_Photos/Test_All_Photos/`              | 35 fotografías de prueba. |
+| `ppm_updated.csv`                              | Resolución nativa en píxeles por milímetro (PPM) y especificaciones de cinco cámaras. |
+
+Nombres confirmados en el ZIP local el 07/12/2026. No contiene `train.csv`,
+`test.csv` ni `ppm.csv`. Los IDs de prueba proceden de `sample_submission.csv`;
+`datos/procesado/test.csv` es una salida del proyecto, no un original de Kaggle.
 
 Los nombres de las fotografías identifican tanto la muestra (`sample_id`) como
 la cámara utilizada. Varias fotografías de una misma muestra comparten la misma
@@ -66,7 +70,7 @@ Los identificadores del ejemplo no sustituyen a los del conjunto real.
 
 ### Condiciones de validez
 
-- Una fila por cada `sample_id` de `test.csv`, sin duplicados, omisiones ni extras.
+- Una fila por cada `sample_id` de la plantilla, sin duplicados, omisiones ni extras.
 - Las once columnas granulométricas, con los encabezados exactos de la plantilla.
 - Valores numéricos entre 0 y 100.
 - Valores no decrecientes a lo largo de los once diámetros.
@@ -83,7 +87,83 @@ los datos:
   de una misma muestra no aparezcan en ambos conjuntos.
 - Evaluar y entregar predicciones por muestra de suelo, aunque el modelo procese
   fotografías individuales.
-- Examinar `ppm.csv` antes de redimensionar imágenes, para tener en cuenta cómo
+- Examinar `ppm_updated.csv` antes de redimensionar imágenes, para tener en cuenta cómo
   cambia la escala física representada por cada píxel.
 
-La métrica se describe en [el resumen de la competencia](overview_en.md).
+La métrica se describe en [el resumen de la competencia](overview.md).
+
+## Inspección y reproducción local del 07/12/2026
+
+Se extrajeron 165 archivos (tres CSV y 162 JPEG) del ZIP local, conservándolo
+sin cambios. SHA-256 de `soil-grain-size-from-photos.zip`:
+
+```text
+e041a22192b943e39d0c6486e6a6879aa12901089df7af2c28c4f8bfa9403b68
+```
+
+Las libretas 01 y 02 se ejecutaron completas con `uv run --locked jupyter
+nbconvert --to notebook --execute --inplace`, sin entrenamiento. La extracción
+local no requirió autenticación ni aceptar reglas de nuevo; esto no verifica
+el estado de las credenciales o de la cuenta de Kaggle.
+
+| Cámara | Conjunto | Fotografías | Dimensiones almacenadas (ancho × alto) | Coinciden con dimensiones nativas |
+| --- | --- | ---: | --- | ---: |
+| Motorola Edge | Entrenamiento | 69 | 1600 × 720 (44), 720 × 1600 (25) | 0 |
+| Motorola Edge 60 Fusion | Entrenamiento | 3 | 4096 × 2304 | 3 |
+| Samsung A52 | Entrenamiento | 55 | 1599 × 1200 | 0 |
+| iPhone 14 | Prueba | 14 | 4032 × 3024 | 14 |
+| iPhone 16 | Prueba | 21 | 5712 × 4284 | 21 |
+
+Resultados medidos:
+
+- 24 suelos de entrenamiento con 3–8 fotos y 10 de prueba con 3–5 fotos.
+  No hay IDs compartidos entre ambos conjuntos y todas las fotos tienen
+  correspondencia con una muestra y una cámara.
+- Las 162 imágenes se decodificaron completas, sin errores; no hay duplicados
+  exactos por SHA-256. Esto no descarta fotos visualmente similares.
+- EXIF de entrenamiento: orientación 1 en 125 fotos, 3 en una y 6 en una.
+  En prueba: orientación 1 en una, 3 en tres y 6 en 31. El preprocesamiento
+  registra EXIF sin reescribir imágenes; los consumidores deben aplicar
+  `ImageOps.exif_transpose` antes de transformarlas.
+- Las 24 curvas reales tienen once valores finitos entre 0 y 100, son
+  monótonas y terminan exactamente en 100; no hay IDs duplicados ni faltantes.
+  Las etiquetas repetidas por fotografía son consistentes dentro de cada suelo.
+- La plantilla contiene ceros, incluido `200`: no es una curva válida de
+  predicción ni una etiqueta real. Sus objetivos se excluyen de las tablas de prueba.
+- Solo falta `shot` en `iPhone16_HPC_Kleinkummerfeld 9-4.JPG`; se asignó 1,
+  el menor índice positivo libre del grupo `(phone, sample_id)`, y se conservó
+  `shot_imputado`. No hay duplicados de `(phone, sample_id, shot)` después de limpiar.
+
+Decisiones y límites:
+
+- Los nombres se interpretan por prefijos de cámara, priorizando el más largo.
+  Se normalizan diéresis alemanas, `ß` y comas para cotejar IDs con la plantilla.
+- La codificación one-hot usa las cinco cámaras del catálogo de metadatos y
+  las orientaciones fijas `[1, 3, 6, 8]`. No aprende categorías de los objetivos
+  ni ajusta escalado o PCA; cualquier transformación aprendida deberá ajustarse
+  dentro de cada partición de entrenamiento.
+- `sample_id`, `archivo` y las rutas se conservan como identificadores, fuera
+  de `X`. Las rutas escritas en CSV son relativas a la raíz del proyecto.
+- Las cámaras son distintas entre conjuntos. Además, 124 fotos de entrenamiento
+  no tienen dimensiones nativas; no se puede atribuir directamente el PPM del
+  catálogo a sus píxeles. No se corrigió escala física: faltan garantías sobre
+  redimensionado o recorte. Esta es una limitación para futuros atributos.
+
+Salidas en `datos/procesado/`, ignoradas por Git:
+
+| CSV | Filas × columnas | Contenido |
+| --- | --- | --- |
+| `entrenamiento.csv` | 127 × 25 | Metadatos y objetivos verificados, antes de limpiar. |
+| `test.csv` | 35 × 15 | Metadatos de prueba; conserva el `shot` faltante original. |
+| `entrenamiento_limpio.csv` | 127 × 33 | Entrenamiento codificado y bandera de imputación. |
+| `test_limpio.csv` | 35 × 23 | Prueba codificada, sin objetivos y sin faltantes. |
+| `X_entrenamiento.csv` | 127 × 16 | Atributos disponibles en inferencia. |
+| `y_entrenamiento.csv` | 127 × 11 | Curvas objetivo. |
+| `ids_entrenamiento.csv` | 127 × 2 | Archivo y suelo para agrupar por muestra. |
+| `X_test.csv` | 35 × 16 | Mismo esquema de atributos que entrenamiento. |
+| `ids_test.csv` | 35 × 2 | Identificadores de prueba. |
+
+Los CSV limpios y las matrices no contienen faltantes. La implementación
+reutilizable está en `src/preprocesamiento.py`, con pruebas de rechazo de datos
+inválidos en `tests/test_preprocesamiento.py`. Código, revisión, ejecución y
+documentación de esta etapa contaron con asistencia de Codex.

@@ -18,7 +18,7 @@ del entorno está en [DEVELOPMENT.md](DEVELOPMENT.md).
 - Las mejoras opcionales pueden descartarse con justificación. No son un
   requisito para entregar una línea base válida y un reporte honesto.
 
-Estado inicial:
+Estado inicial (antes de las comprobaciones registradas en las etapas siguientes):
 Hay tres libretas con salidas guardadas, sin reejecución completa comprobada.
 `datos/` contiene el descargador, `leaderboard/` no contiene evidencias y
 `experimentos.csv` solo contiene su encabezado. Esto no permite afirmar que
@@ -30,18 +30,21 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
       [AGENTS.md](AGENTS.md), incluida la extensión al 04/12/2026.
 - [x] **ORG-02** Preparar documentación local del problema, datos y reglas en
       [docs/](docs/).
-- [ ] **ORG-03** Confirmar contra Kaggle los requisitos antes de entrenar.
-  - [ ] Verificar objetivos, unidades, métrica, archivos y formato de entrega.
-  - [ ] Comprobar restricciones de datos externos, pesos y publicación.
-  - [ ] Registrar fuentes y corregir diferencias con la documentación local.
-- [ ] **ORG-04** Definir integrantes, usuarios Kaggle y responsabilidades.
+- [x] **ORG-03** Confirmar contra Kaggle los requisitos antes de entrenar.
+  - [x] Verificar objetivos, unidades, métrica, archivos y formato de entrega.
+  - [x] Comprobar restricciones de datos externos, pesos y publicación.
+  - [x] Registrar fuentes y corregir diferencias con la documentación local.
+  - Cierre por confirmación del usuario (07/12/2026); sin nueva verificación de Codex.
+- [x] **ORG-04** Definir integrantes, usuarios Kaggle y responsabilidades.
+      Cierre por confirmación del usuario (07/12/2026).
 - [ ] **ORG-05** Definir recursos y tiempo máximo por experimento, sin incluir
       información personal del equipo de cómputo en la documentación pública.
-- [ ] **ORG-06** Añadir una licencia abierta y comprobar la visibilidad del
+- [x] **ORG-06** Añadir una licencia abierta y comprobar la visibilidad del
       repositorio para la entrega; publicar solo con autorización.
   - [x] Añadir licencia MIT en `LICENSE` y declararla en `pyproject.toml`
         (03/12/2026).
-  - [ ] Comprobar la visibilidad pública del repositorio para la entrega.
+  - [x] Comprobar la visibilidad pública del repositorio para la entrega.
+        Cierre por confirmación del usuario (07/12/2026); sin nueva verificación de Codex.
 - [ ] **ORG-07** Revisar y guardar los cambios del proyecto mediante commits
       propios de cada integrante; no confundir archivos locales con commits entregados.
 
@@ -72,37 +75,63 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
 
 - [x] **DAT-01** Disponer de [datos/descargar.py](datos/descargar.py).
 - [x] **DAT-02** Disponer de las libretas de preprocesamiento y limpieza con
-      salidas guardadas; su reproducción sigue pendiente.
-- [ ] **DAT-03** Preparar los datos reales para ejecutar el flujo.
-  - [ ] Configurar credenciales fuera del repositorio.
-  - [ ] Aceptar las reglas personalmente en Kaggle, si corresponde.
-  - [ ] Revisar la extracción y eliminación de ZIP del descargador antes de
+      salidas guardadas; reproducción completa comprobada el 07/12/2026 (DAT-05).
+- [x] **DAT-03** Preparar los datos reales para ejecutar el flujo (07/12/2026).
+      Flujo local comprobado; reglas aceptadas y credenciales de cada integrante
+      configuradas, según confirmación del usuario (07/12/2026).
+  - [x] Configurar credenciales fuera del repositorio.
+        Configuración de cada integrante confirmada por el usuario; Codex no
+        inspeccionó credenciales ni comprobó autenticación remota.
+  - [x] Aceptar las reglas personalmente en Kaggle, si corresponde.
+        Aceptación confirmada por el usuario (07/12/2026).
+  - [x] Revisar la extracción y eliminación de ZIP del descargador antes de
         ejecutarlo sobre una carpeta con archivos existentes.
-  - [ ] Descargar o localizar los datos sin sobrescribir originales útiles.
-  - [ ] Inventariar rutas, CSV, muestras, fotografías y cámaras disponibles.
-- [ ] **DAT-04** Confirmar el esquema con los archivos reales.
-  - [ ] Verificar identificadores y las once columnas objetivo contra la plantilla.
-  - [ ] Comprobar rangos, monotonía, valor final, faltantes y duplicados.
-  - [ ] Revisar correspondencia entre etiquetas, imágenes y cámaras.
-  - [ ] Examinar resolución física, EXIF, dimensiones e imágenes ilegibles.
-- [ ] **DAT-05** Reejecutar preprocesamiento y limpieza desde los originales.
-  - [ ] Revisar parseo de nombres, imputación de `shot` y codificación categórica.
-  - [ ] Separar identificadores, atributos disponibles en inferencia y objetivos.
-  - [ ] Evitar ajustes globales de transformaciones antes de la validación.
-  - [ ] Documentar salidas generadas, orden de ejecución y decisiones de limpieza.
+  - [x] Descargar o localizar los datos sin sobrescribir originales útiles.
+  - [x] Inventariar rutas, CSV, muestras, fotografías y cámaras disponibles.
+  - Evidencia inicial: `uv run --locked python datos/descargar.py --solo-extraer`
+        (opción de la versión anterior); 165 archivos extraídos y ZIP conservado.
+        A petición del usuario, el descargador se simplificó el 07/12/2026:
+        reutiliza el ZIP local, conserva el comprimido y se detiene si ya hay
+        archivos extraídos. Comando actual: `uv run --locked python datos/descargar.py`.
+- [x] **DAT-04** Confirmar el esquema con los archivos reales (07/12/2026).
+  - [x] Verificar identificadores y las once columnas objetivo contra la plantilla.
+  - [x] Comprobar rangos, monotonía, valor final, faltantes y duplicados.
+  - [x] Revisar correspondencia entre etiquetas, imágenes y cámaras.
+  - [x] Examinar resolución física, EXIF, dimensiones e imágenes ilegibles.
+  - Evidencia: inventario y SHA-256 del ZIP en [docs/datos.md](docs/datos.md);
+        24/10 suelos, 127/35 fotos, cinco cámaras, 162 imágenes decodificadas
+        sin errores ni duplicados exactos. Limitación: 124 fotos de entrenamiento
+        no tienen dimensiones nativas; el PPM no se aplicó ni corrigió.
+- [x] **DAT-05** Reejecutar preprocesamiento y limpieza desde los originales
+      (07/12/2026).
+  - [x] Revisar parseo de nombres, imputación de `shot` y codificación categórica.
+  - [x] Separar identificadores, atributos disponibles en inferencia y objetivos.
+  - [x] Evitar ajustes globales de transformaciones antes de la validación.
+  - [x] Documentar salidas generadas, orden de ejecución y decisiones de limpieza.
+  - Evidencia: libretas 01 y 02 ejecutadas completas con `uv run --locked jupyter
+        nbconvert --to notebook --execute --inplace`; nueve CSV en `datos/procesado/`.
+        Implementación reutilizable en `src/preprocesamiento.py`; prueba sin
+        objetivos de plantilla, un `shot` imputado y matrices limpias sin faltantes.
+        Ruff, formato, ty y doctest comprobados. La versión inicial pasó 22
+        pruebas; tras simplificar el descargador se retiraron sus tres pruebas
+        de extracción avanzada y permanecen 19 pruebas de métrica y preprocesamiento.
 
 ## Etapa 4. Exploración que oriente decisiones
 
-- [x] **EDA-01** Disponer de `03_eda.ipynb` con gráficas y salidas guardadas.
-- [ ] **EDA-02** Reejecutar y revisar la exploración con los datos disponibles.
-  - [ ] Analizar curvas, variabilidad por suelo y cobertura de fotografías.
-  - [ ] Comparar cámaras, escala y diferencias entre entrenamiento y prueba.
-  - [ ] Distinguir análisis descriptivos con etiquetas de atributos predictivos:
+- [x] **EDA-01** Disponer de [01-exploracion.ipynb](libretas/01-exploracion.ipynb)
+      con gráficas y salidas guardadas. Integra preprocesamiento, limpieza y
+      exploración. Las tres libretas de origen se conservan como respaldo.
+- [x] **EDA-02** Reejecutar y revisar la exploración con los datos disponibles.
+  - [x] Analizar curvas, variabilidad por suelo y cobertura de fotografías.
+  - [x] Comparar cámaras, escala y diferencias entre entrenamiento y prueba.
+  - [x] Distinguir análisis descriptivos con etiquetas de atributos predictivos:
         los percentiles o grupos derivados del objetivo no son entradas de inferencia.
-  - [ ] Distinguir la clasificación exploratoria de texturas del objetivo final
+  - [x] Distinguir la clasificación exploratoria de texturas del objetivo final
         de regresión de curvas y su evaluación EMD.
-- [ ] **EDA-03** Convertir hallazgos en decisiones justificadas sobre partición,
+- [x] **EDA-03** Convertir hallazgos en decisiones justificadas sobre partición,
       preprocesamiento y atributos; incluir las conclusiones en el README.
+  - Evidencia (07/12/2026): ejecución completa de `03_eda.ipynb` sobre las tablas
+    de la 01. Resultados y decisiones en las secciones 2 y 3 del README.
 
 ## Etapa 5. Métrica y protocolo de validación
 

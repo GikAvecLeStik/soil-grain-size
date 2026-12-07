@@ -185,9 +185,6 @@ corresponda. Pasos manuales comprobados al preparar una máquina nueva:
 - Autenticar el CLI de Kaggle mediante `uv run --locked kaggle auth login`
   (OAuth en navegador) o configurando `KAGGLE_API_TOKEN` / credenciales locales
   fuera del repositorio.
-- Ejecutar `libretas/01_preprocesamiento.ipynb` antes que
-  `libretas/02_limpieza.ipynb` para generar `datos/procesado/entrenamiento.csv`
-  y `datos/procesado/test.csv`.
 
 Después de configurar credenciales y aceptar las reglas en Kaggle:
 
@@ -195,9 +192,18 @@ Después de configurar credenciales y aceptar las reglas en Kaggle:
 uv run --locked python datos/descargar.py
 ```
 
-El script descarga en `datos/`, extrae los ZIP que encuentre allí y elimina
-esos ZIP tras extraerlos. Revisar el contenido antes de ejecutarlo sobre una
-carpeta con datos existentes. Este comando no envía predicciones a Kaggle.
+El script descarga en `datos/` solo cuando falta el ZIP de la competencia;
+extrae únicamente ese archivo y lo conserva. Si ya existe alguno de los archivos
+que extraería, se detiene sin sobrescribirlo. La limpieza de los originales se
+hace manualmente cuando se necesita empezar de nuevo; no se borra `datos/`
+automáticamente. No hay opciones adicionales: si el ZIP ya está disponible,
+el mismo comando funciona sin acceder a Kaggle.
+
+Después de extraer los datos, ejecutar de principio a fin la
+[libreta de exploración](libretas/01-exploracion.ipynb) con el kernel del proyecto.
+Genera nueve CSV en `datos/procesado/`, entre ellos `entrenamiento.csv` y
+`test.csv`. Las columnas objetivo solo aparecen en las tablas de entrenamiento.
+El inventario y las decisiones de limpieza están en [docs/datos.md](docs/datos.md).
 No guardar credenciales en el repositorio ni imprimirlas en libretas.
 
 ## 8. Mantener el entorno

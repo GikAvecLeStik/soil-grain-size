@@ -31,27 +31,39 @@ final exactamente igual a 100 en 200 mm.
 
 ## 2. Los datos
 
-Según la documentación de la competencia, el conjunto de entrenamiento contiene
-**24 muestras de suelo**, cada una representada por varias fotografías y una
-distribución granulométrica objetivo. Los nombres de las fotografías identifican
-la muestra (`sample_id`) y la cámara utilizada.
+La inspección de los datos confirmó **24 muestras de suelo
+y 127 fotografías de entrenamiento**, junto con **10 muestras y 35 fotografías
+de prueba**. Los nombres identifican la muestra (`sample_id`) y la cámara.
 
-| Recurso                 | Contenido                                                                   |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `train.csv`             | Identificadores y once porcentajes acumulados por muestra de entrenamiento. |
-| `test.csv`              | Identificadores de las muestras que se deben predecir, sin etiquetas.       |
-| `sample_submission.csv` | Plantilla con los identificadores de prueba y el formato de entrega.        |
-| Carpetas de fotografías | Imágenes de las muestras de entrenamiento y prueba.                         |
-| `ppm.csv`               | Resolución en píxeles por milímetro y especificaciones de las cámaras.      |
+| Recurso                       | Contenido                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `Training_labels_updated.csv` | Identificadores y once porcentajes acumulados de las 24 muestras de entrenamiento. |
+| `sample_submission.csv`       | Plantilla con los identificadores de prueba y el formato de entrega.               |
+| Carpetas de fotografías       | Imágenes de las muestras de entrenamiento y prueba.                                |
+| `ppm_updated.csv`             | Resolución nativa en píxeles por milímetro y especificaciones de cinco cámaras.    |
 
 Las etiquetas proceden de ensayos de tamizado y sedimentación. Las curvas de
 laboratorio se interpolaron linealmente sobre el eje logarítmico del diámetro
 para obtener los valores en los once puntos de referencia.
 
 Las fotografías de una misma muestra comparten la misma etiqueta. La información
-de `ppm.csv` permite considerar la escala física de las imágenes al preparar los
-datos. Las rutas, las dimensiones y la cantidad de fotografías deberán
-confirmarse mediante la inspección de los archivos descargados.
+de `ppm_updated.csv` permite examinar la escala física. Sin embargo, **124 de
+127 fotos de entrenamiento tienen dimensiones distintas de las nativas** del
+catálogo: su PPM no debe aplicarse directamente a esos píxeles. Las tres cámaras
+de entrenamiento y las dos de prueba son distintas; la validación deberá tener
+en cuenta este cambio de dominio.
+
+Las 162 imágenes se decodificaron sin errores y no hay duplicados exactos por
+SHA-256. Se imputó un único `shot` faltante, sin usar objetivos. Las curvas de
+entrenamiento son finitas, están entre 0 y 100, son monótonas y terminan en 100.
+Los ceros de la plantilla son marcadores y no se incorporan como objetivos de
+prueba. El inventario y las salidas están documentados en [docs/datos.md](docs/datos.md).
+
+La exploración por suelo dio un D50 mediano de 1.305 mm. H405 tiene D10 por
+debajo de 0.002 mm, el menor diámetro medido. Al comparar cámaras, cada suelo
+cuenta una sola vez por cámara. Edge 60 Fusion solo cubre un suelo, lo que limita
+la comparación. En los modelos de imagen conviene aplicar la orientación EXIF
+antes de extraer atributos y verificar la escala antes de estimar tamaños físicos.
 
 La entrega debe contener una fila por muestra de prueba, sin duplicados,
 omisiones ni identificadores adicionales. Los encabezados deben coincidir
@@ -86,8 +98,9 @@ modo que todas las fotografías de un suelo queden en una misma partición. Así
 se evita evaluar con imágenes de una muestra utilizada para entrenar. La
 evaluación deberá hacerse por muestra, aunque un modelo procese fotografías
 individuales. El número de particiones y el protocolo definitivo quedan
-pendientes de la inspección de los datos; esta propuesta todavía no constituye
-una validación ejecutada.
+pendientes de confirmación para la regresión. El diagnóstico exploratorio de
+textura con metadatos usó cinco particiones por suelo y acertó 4 de 24 suelos
+al agregar los votos de sus fotos. La evaluación de curvas requiere medir EMD.
 
 ## 4. La línea base y la ruta de mejora
 
@@ -119,29 +132,27 @@ Pendiente de los resultados y las limitaciones observadas durante el proyecto.
 
 ## 8. Equipo y uso de IA
 
-Pendiente de documentar los integrantes y el uso concreto de herramientas de IA.
+- Pendiente por redactar al final \*
 
 ## 9. Cómo reproducirlo
 
 La preparación detallada del entorno, los grupos de dependencias y las
 herramientas de calidad están en [DEVELOPMENT.md](DEVELOPMENT.md).
 
-Ejecutar desde la raíz del repositorio con [uv](https://docs.astral.sh/uv/).
+Preparar el entorno desde la raíz del repositorio con [uv](https://docs.astral.sh/uv/).
 `pyproject.toml` declara compatibilidad desde Python 3.11.
 
 ```bash
 uv python install
 uv sync --locked
-uv run --locked jupyter lab
 ```
 
 La instalación predeterminada incluye las dependencias base y los grupos
-`dev` (Ruff y ty) y `notebooks`. Para trabajar con PyTorch, torchvision y timm, incluir `vision`
-tanto al sincronizar como al ejecutar:
+`dev` (Ruff y ty) y `notebooks`. Para trabajar con PyTorch, torchvision y timm,
+instalar también el grupo `vision`.
 
 ```bash
 uv sync --locked --group vision
-uv run --locked --group vision jupyter lab
 ```
 
 Para instalar solo las dependencias base:
@@ -156,6 +167,25 @@ aceptadas por el usuario, descargar los datos con:
 ```bash
 uv run --locked python datos/descargar.py
 ```
+
+Si ya se dispone de `datos/soil-grain-size-from-photos.zip`, no se necesitan
+credenciales ni conexión: el mismo comando reutiliza el ZIP y lo conserva.
+Si alguno de sus archivos ya está extraído, se detiene para evitar sobrescribirlo.
+Para empezar de nuevo, revisar y retirar manualmente los originales que se
+quieran reemplazar; el script no limpia `datos/`.
+
+Una vez extraídos los datos, abrir [01 · Exploración](libretas/01-exploracion.ipynb)
+en la herramienta de tu preferencia, seleccionar el kernel del entorno del
+proyecto y ejecutar las celdas de principio a fin. La libreta verifica y limpia
+los datos, genera nueve CSV en `datos/procesado/` y presenta las gráficas y
+conclusiones del análisis exploratorio.
+
+Se conservan como respaldo las libretas originales de
+[preprocesamiento](libretas/01_preprocesamiento.ipynb),
+[limpieza](libretas/02_limpieza.ipynb) y [EDA](libretas/03_eda.ipynb).
+Los CSV generados están ignorados por Git. Las comprobaciones y la limpieza reutilizables están en
+`src/preprocesamiento.py`. La codificación usa el catálogo fijo de cámaras y
+EXIF, sin ajustar escalado, PCA ni transformaciones aprendidas antes de validar.
 
 Versionar conjuntamente `pyproject.toml` y `uv.lock`.
 Al cambiar dependencias, actualizar el bloqueo con `uv lock`; para comprobar

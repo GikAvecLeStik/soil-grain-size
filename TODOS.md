@@ -63,10 +63,10 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
   - [x] Revisar la captura de `p` en la lambda de percentiles del EDA (`B023`).
   - [x] Aplicar y revisar formato en los archivos señalados por Ruff.
   - [x] Ejecutar Ruff y ty sobre el alcance completo configurado.
-  - Evidencia: `ruff check .` (`All checks passed!`), `ruff format --check .` (`16 files already formatted`), `ty check` (`All checks passed!`), `unittest` (12/12 OK) y `doctest` de `src/metrica.py` OK.
+  - Evidencia: `ruff check .` (`All checks passed!`), `ruff format --check .` (`21 files already formatted`), `ty check` (`All checks passed!`), `unittest` (36/36 OK) y `doctest` de `src/metrica.py` y `src/preprocesamiento.py` OK.
 - [x] **ENV-06** Comprobar la instalación desde un clon limpio y documentar
       cualquier paso manual necesario (07/12/2026).
-  - Evidencia: copia limpia de archivos rastreados en `5c7cbd3` (sin `.venv/` ni datos) instalada desde cero con `uv 0.13.12` (`--offline` usando caché local de uv): `uv lock --check`, `uv sync --locked` (124 paquetes), importaciones base + `src.metrica`, `ty check`, `unittest` (12/12 OK), `doctest` y `uv sync --locked --group vision` (16 paquetes adicionales: `torch`, `torchvision`, `timm`). Pasos manuales documentados en [DEVELOPMENT.md](DEVELOPMENT.md).
+  - Evidencia: copia limpia de archivos rastreados en `5c7cbd3` (sin `.venv/` ni datos) instalada desde cero con `uv 0.13.12` (`--offline` usando caché local de uv): `uv lock --check`, `uv sync --locked` (124 paquetes), importaciones base + `src.metrica`, `ty check`, `unittest` (12/12 OK en `5c7cbd3`; 36/36 en el árbol actual), `doctest` y `uv sync --locked --group vision` (16 paquetes adicionales: `torch`, `torchvision`, `timm`). Pasos manuales documentados en [DEVELOPMENT.md](DEVELOPMENT.md).
 - [x] **ENV-07** Revisar `.gitignore` antes de cada entrega: excluir datos,
       credenciales, cachés, pesos y artefactos temporales (07/12/2026).
   - Evidencia: auditoría con `git ls-files` (0 archivos sensibles/datos/pesos rastreados), actualización de [.gitignore](.gitignore) con reglas para credenciales, pesos de modelos, cachés y temporales, y verificación con `git check-ignore -v` (respetando `!datos/descargar.py` y `!datos/.gitkeep`).
@@ -114,7 +114,8 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
         objetivos de plantilla, un `shot` imputado y matrices limpias sin faltantes.
         Ruff, formato, ty y doctest comprobados. La versión inicial pasó 22
         pruebas; tras simplificar el descargador se retiraron sus tres pruebas
-        de extracción avanzada y permanecen 19 pruebas de métrica y preprocesamiento.
+        de extracción avanzada y permanecen 19 pruebas de métrica y preprocesamiento;
+        36 en total con `tests/test_entrega.py`.
 
 ## Etapa 4. Exploración que oriente decisiones
 

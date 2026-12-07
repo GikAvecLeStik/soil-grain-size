@@ -169,8 +169,8 @@ requieren revisión; las comprobaciones estáticas no verifican la métrica
 oficial, la ausencia de fugas ni los resultados experimentales.
 
 Estado observado tras resolver los hallazgos de calidad (`ENV-05`, 07/12/2026):
-`ruff check .`, `ruff format --check .`, `ty check`, las 12 pruebas unitarias y
-el `doctest` de `src/metrica.py` pasan sin errores.
+`ruff check .`, `ruff format --check .`, `ty check`, las 36 pruebas unitarias y
+el `doctest` de `src/metrica.py` y `src/preprocesamiento.py` pasan sin errores.
 
 ## 7. Datos y credenciales
 

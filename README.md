@@ -93,14 +93,13 @@ mejor**: el intervalo es de 0 a 500 y una predicción perfecta obtiene 0.
 Durante la competencia se muestra la puntuación pública; la clasificación final
 depende del conjunto privado.
 
-Como propuesta de validación local, se separarán los datos por `sample_id`, de
-modo que todas las fotografías de un suelo queden en una misma partición. Así
-se evita evaluar con imágenes de una muestra utilizada para entrenar. La
-evaluación deberá hacerse por muestra, aunque un modelo procese fotografías
-individuales. El número de particiones y el protocolo definitivo quedan
-pendientes de confirmación para la regresión. El diagnóstico exploratorio de
-textura con metadatos usó cinco particiones por suelo y acertó 4 de 24 suelos
-al agregar los votos de sus fotos. La evaluación de curvas requiere medir EMD.
+La validación local usa cinco particiones de `GroupKFold` sin barajar, agrupadas
+por `sample_id` sobre las 127 fotos de entrenamiento. Cada partición valida
+entre cuatro y cinco suelos, con todas las fotos de cada suelo en el mismo
+grupo. Para comparar modelos de imágenes se promediarán las predicciones por
+suelo y las transformaciones aprendidas se ajustarán dentro de cada partición
+de entrenamiento. La validación mide generalización a suelos nuevos con las
+cámaras disponibles en entrenamiento. Las cámaras de prueba son distintas.
 
 ## 4. La línea base y la ruta de mejora
 
@@ -113,18 +112,47 @@ sample_id,0.002,0.0063,0.02,0.063,0.2,0.63,2,6.3,20,63,200
 TEST_XX,9.09,18.18,27.27,36.36,45.45,54.55,63.64,72.73,81.82,90.91,100.00
 ```
 
-Esta es la referencia proporcionada por la organización. Su puntuación local
-y las mejoras de este proyecto quedan pendientes de ejecución. La ruta de
-mejora se definirá después de inspeccionar los datos y establecer el protocolo
-de validación.
+Las dos referencias se evaluaron con las mismas particiones.
+
+| Referencia | EMD promedio por suelo (24 suelos) | Desviación entre particiones |
+| --- | ---: | ---: |
+| Curva constante | 102.0200 | 13.1725 |
+| Curva media del entrenamiento de cada partición | 91.3661 | 10.5108 |
+| Ridge con ResNet18 congelada | 57.1004 | 12.7228 |
+| ResNet18 con ajuste de `layer4` | 41.9637 | 15.5654 |
+
+La curva media da el mismo peso a cada suelo de entrenamiento. Ridge mejoró esa
+referencia en los cinco folds. Se promediaron los embeddings de las fotos de cada
+suelo y el ajuste interno por EMD eligió `alpha=100` en los cinco folds. Es el
+mayor valor de la búsqueda probada. En CPU, extraer los embeddings tomó 17.5 s y
+la búsqueda y predicción de los cinco folds tomaron 3.3 s en total.
+
+Con 20 épocas por fold, `layer4` mejoró a Ridge en los cinco folds y en 18 de
+24 suelos. Su error varió más entre folds y el primero siguió siendo el más
+difícil para ambos candidatos. Los cinco ajustes y sus predicciones tomaron
+1032.9 s en CPU. El ajuste de toda la red obtuvo 106.8646 de EMD promedio
+entre folds en el experimento histórico 2. Ese resultado se conserva con su
+configuración original en la bitácora.
 
 ## 5. El modelo final
 
-Pendiente de selección y entrenamiento.
+Seleccionamos ResNet18 con `layer4` y una cabeza monótona según el experimento 8.
+Partimos de `timm/resnet18.a1_in1k` y ajustamos la red durante 20 épocas.
+Usamos AdamW con tasas de aprendizaje de 0.00001 para `layer4` y 0.001 para
+la cabeza, lotes de 16, penalización de 0.0001 y semilla 42 en el ajuste final.
+Aplicamos aumentos a las fotos de ajuste y mantenemos fijas las estadísticas
+de BatchNorm. Promediamos las curvas por suelo y fijamos su cierre en 100.
+En CPU, el ajuste final con los 24 suelos tomó 250.7 s y la inferencia de las
+fotos de prueba tomó 12.4 s.
 
 ## 6. El resultado
 
-Pendiente de evaluación y entrega de predicciones.
+La libreta 04 generó `submission.csv` con los 10 suelos de prueba y las 11
+columnas objetivo en el orden de la plantilla. El ajuste final está registrado
+como experimento 9 y se apoya en la EMD local de **41.9637 por suelo** del
+experimento 8. El CSV validado de Ridge queda como respaldo local en
+`datos/procesado/entrega_ridge/`. La puntuación de Kaggle, la posición y
+las capturas aún están pendientes de un envío autorizado.
 
 ## 7. Qué haríamos con más tiempo
 
@@ -133,6 +161,10 @@ Pendiente de los resultados y las limitaciones observadas durante el proyecto.
 ## 8. Equipo y uso de IA
 
 - Pendiente por redactar al final \*
+- Codex asistió en la reorganización de las libretas, la implementación del
+  protocolo de validación, la ejecución de las referencias y la reevaluación
+  de los modelos de imagen. También asistió en el ajuste final, la generación
+  del CSV y las pruebas de formato de entrega.
 
 ## 9. Cómo reproducirlo
 
@@ -180,9 +212,23 @@ proyecto y ejecutar las celdas de principio a fin. La libreta verifica y limpia
 los datos, genera nueve CSV en `datos/procesado/` y presenta las gráficas y
 conclusiones del análisis exploratorio.
 
-Se conservan como respaldo las libretas originales de
-[preprocesamiento](libretas/01_preprocesamiento.ipynb),
-[limpieza](libretas/02_limpieza.ipynb) y [EDA](libretas/03_eda.ipynb).
+Después, ejecutar [02 · Validación y línea base](libretas/02-validacion-y-linea-base.ipynb).
+La libreta guarda los folds por suelo, las predicciones de validación y el
+resumen de EMD en `datos/procesado/validacion/`.
+
+Con el grupo `vision` disponible en el kernel, ejecutar
+[03 · Modelos](libretas/03-modelos.ipynb). La primera ejecución puede descargar
+los pesos públicos de `timm/resnet18.a1_in1k`. La libreta compara Ridge con
+`layer4` y guarda los resultados en `datos/procesado/modelos_layer4/`. Para
+una revisión rápida de Ridge, desactivar `EVALUAR_LAYER4`.
+
+Finalmente, ejecutar [04 · Envío final](libretas/04-envio-final.ipynb) con
+el mismo kernel. La libreta ajusta `layer4` con todos los suelos etiquetados,
+valida `submission.csv` contra la plantilla y registra el SHA-256 del archivo
+en `datos/procesado/entrega/registro.json`.
+
+Las versiones anteriores de preprocesamiento, limpieza, EDA, Ridge y fine-tuning se
+conservan en [libretas/respaldo](libretas/respaldo).
 Los CSV generados están ignorados por Git. Las comprobaciones y la limpieza reutilizables están en
 `src/preprocesamiento.py`. La codificación usa el catálogo fijo de cámaras y
 EXIF, sin ajustar escalado, PCA ni transformaciones aprendidas antes de validar.
@@ -192,9 +238,6 @@ Al cambiar dependencias, actualizar el bloqueo con `uv lock`; para comprobar
 su coherencia sin modificarlo, usar `uv lock --check`. Los comandos con
 `--locked` conservan las versiones resueltas y fallan si el bloqueo requiere
 actualización.
-
-El flujo completo de entrenamiento e inferencia hasta `submission.csv` sigue
-pendiente de definición; los comandos anteriores preparan el entorno.
 
 Comprobar calidad de código desde la raíz:
 

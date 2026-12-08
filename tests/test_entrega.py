@@ -11,6 +11,7 @@ import pandas as pd
 from src.entrega import (
     COLUMNAS_ESPERADAS,
     ErrorEntrega,
+    guardar_entrega,
     validar_archivo_entrega,
     validar_entrega,
 )
@@ -125,6 +126,38 @@ class TestEntrega(unittest.TestCase):
     def test_rechaza_tolerancia_negativa(self):
         with self.assertRaises(ValueError):
             validar_entrega(self.valida, self.plantilla, tolerancia=-1)
+
+    def test_rechaza_tolerancia_no_finita(self):
+        for tolerancia in (np.nan, np.inf):
+            with self.subTest(tolerancia=tolerancia), self.assertRaises(ValueError):
+                validar_entrega(self.valida, self.plantilla, tolerancia=tolerancia)
+
+    def test_rechaza_complejos(self):
+        self._assert_invalida(self.valida.assign(**{"0.002": 10 + 2j}))
+
+    def test_rechaza_csv_con_campos_extra_sin_encabezado(self):
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta = Path(temporal) / "submission.csv"
+            encabezado, *filas = self.valida.to_csv(index=False).splitlines()
+            contenido = "\n".join([encabezado, *(f"extra,{fila}" for fila in filas)])
+            ruta.write_text(contenido, encoding="utf-8")
+            with self.assertRaises(ErrorEntrega):
+                validar_archivo_entrega(ruta, self.plantilla)
+
+    def test_guardado_estricto_conserva_una_entrega_distinta(self):
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta = Path(temporal) / "submission.csv"
+            with self.assertRaises(ErrorEntrega):
+                guardar_entrega(self._mutar("200", 100 - 1e-12), self.plantilla, ruta)
+            self.assertFalse(ruta.exists())
+
+            guardar_entrega(self.valida.iloc[::-1], self.plantilla, ruta)
+            original = ruta.read_bytes()
+            self.assertEqual(pd.read_csv(ruta)["sample_id"].tolist(), ["A", "B"])
+            guardar_entrega(self.valida, self.plantilla, ruta)
+            with self.assertRaises(FileExistsError):
+                guardar_entrega(self._mutar("0.002", 9.0), self.plantilla, ruta)
+            self.assertEqual(ruta.read_bytes(), original)
 
     def test_valida_archivo_csv(self):
         with tempfile.TemporaryDirectory() as temporal:

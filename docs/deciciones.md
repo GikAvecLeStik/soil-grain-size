@@ -48,8 +48,8 @@ su entrada y enlazar la que la sustituye.
 - **Consecuencias:** un error EMD calculable no demuestra que un CSV sea válido.
   El último punto cierra el intervalo y no aporta un sumando de error.
 - **Evidencia:** [métrica documentada](../src/metrica.py) y
-  [pruebas analíticas](../tests/test_metrica.py). Su equivalencia con el
-  evaluador oficial sigue pendiente de verificación.
+  [pruebas analíticas](../tests/test_metrica.py) y [contraste con la
+  especificación de Kaggle](overview.md#evaluación).
 
 ## DEC-004. Usar comprobaciones estáticas y pruebas sin nuevas dependencias
 
@@ -67,19 +67,19 @@ su entrada y enlazar la que la sustituye.
 
 ## DEC-005. Validar por muestra de suelo
 
-- **Estado:** propuesta; falta implementar y ejecutar el protocolo definitivo.
-- **Decisión propuesta:** mantener todas las fotografías de un suelo en la
-  misma partición y evaluar una curva por muestra. Justificar además cómo
-  se representa el cambio de cámara entre entrenamiento y prueba.
+- **Estado:** adoptada para la validación local.
+- **Decisión:** usar cinco folds de `GroupKFold` sin barajar, mantener todas las
+  fotografías de cada suelo en el mismo fold y evaluar una curva por suelo.
+  Las cámaras de prueba son distintas, por lo que esta validación mide el
+  rendimiento en suelos nuevos con las cámaras de entrenamiento.
 - **Motivo:** fotografías relacionadas comparten etiqueta; separarlas
   aleatoriamente puede dar una evaluación demasiado optimista.
 - **Alternativa descartada como protocolo principal:** partición aleatoria
   por fotografía sin respetar el suelo de origen.
-- **Consecuencias pendientes:** confirmar identificadores reales, elegir
-  particiones, guardar sus asignaciones y definir agregación de fotografías.
-  Ajustar transformaciones solo con entrenamiento dentro de cada partición.
-- **Referencia:** [propuesta de validación](../README.md#3-la-validación) y
-  tareas `VAL-05` a `VAL-07` en [TODOS.md](../TODOS.md).
+- **Consecuencias:** el reparto queda guardado por suelo. Los modelos deberán
+  ajustar transformaciones con el entrenamiento de cada fold y promediar
+  las predicciones de sus fotografías antes de calcular la EMD.
+- **Evidencia:** [libreta de validación y línea base](../libretas/02-validacion-y-linea-base.ipynb).
 
 ## DEC-006. Aplicar una licencia abierta al trabajo propio
 

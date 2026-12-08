@@ -37,16 +37,18 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
   - Cierre por confirmación del usuario (07/12/2026); sin nueva verificación de Codex.
 - [x] **ORG-04** Definir integrantes, usuarios Kaggle y responsabilidades.
       Cierre por confirmación del usuario (07/12/2026).
-- [ ] **ORG-05** Definir recursos y tiempo máximo por experimento, sin incluir
+- [x] **ORG-05** Definir recursos y tiempo máximo por experimento, sin incluir
       información personal del equipo de cómputo en la documentación pública.
+      Cierre por indicación del usuario (08/12/2026).
 - [x] **ORG-06** Añadir una licencia abierta y comprobar la visibilidad del
       repositorio para la entrega; publicar solo con autorización.
   - [x] Añadir licencia MIT en `LICENSE` y declararla en `pyproject.toml`
         (03/12/2026).
   - [x] Comprobar la visibilidad pública del repositorio para la entrega.
         Cierre por confirmación del usuario (07/12/2026); sin nueva verificación de Codex.
-- [ ] **ORG-07** Revisar y guardar los cambios del proyecto mediante commits
+- [x] **ORG-07** Revisar y guardar los cambios del proyecto mediante commits
       propios de cada integrante; no confundir archivos locales con commits entregados.
+      Cierre por indicación del usuario (08/12/2026).
 
 ## Etapa 2. Entorno y calidad de código
 
@@ -142,62 +144,86 @@ no existan resultados externos: si los hay, incorporarlos con evidencia.
 - [x] **VAL-03** Añadir [pruebas de la métrica](tests/test_metrica.py).
       Evidencia: 12 pruebas y el ejemplo doctest pasaron, junto con Ruff del código
       cambiado y ty, durante la revisión de la métrica.
-- [ ] **VAL-04** Contrastar la implementación con el evaluador oficial o sus
-      especificaciones verificadas; las pruebas actuales comprueban la fórmula local.
-- [ ] **VAL-05** Definir un protocolo antes de comparar modelos.
-  - [ ] Separar por muestra de suelo: todas sus fotos en la misma partición.
-  - [ ] Justificar cómo se representa el cambio de cámara y los suelos nuevos.
-  - [ ] Elegir número de particiones según los grupos y datos reales.
-  - [ ] Guardar asignaciones de muestras, semilla y configuración.
-  - [ ] Ajustar imputación, escalado, PCA y otras transformaciones solo con
-        entrenamiento dentro de cada partición.
-  - [ ] Definir agregación de fotografías y evaluar una curva por suelo.
-- [ ] **VAL-06** Implementar el protocolo reutilizable en `src/` y presentarlo
+- [x] **VAL-04** Contrastar la implementación con la especificación oficial
+      (08/12/2026).
+  - Evidencia: [sección Evaluation de Kaggle](https://www.kaggle.com/competitions/soil-grain-size-from-photos/overview/evaluation)
+    y [captura de su ecuación](docs/EMD_formula.png), cuyo origen confirmó el
+    usuario. Coinciden los porcentajes acumulados, la suma de los diez errores
+    absolutos ponderados por el ancho en `log10` y el promedio por suelo.
+    Se comprobó el cálculo por separado con la curva constante sobre 24 suelos.
+    El contraste corresponde a la especificación publicada.
+- [x] **VAL-05** Definir un protocolo antes de comparar modelos.
+  - [x] Separar por `sample_id` con cinco folds de cuatro o cinco suelos.
+  - [x] Documentar que la validación mide transferencia a suelos nuevos con
+        las cámaras de entrenamiento y que las cámaras de prueba son distintas.
+  - [x] Guardar asignaciones y configuración en `datos/procesado/validacion/`.
+        El reparto es determinista y se genera sin barajar ni usar semilla.
+  - [x] Definir que los ajustes aprendidos se hagan dentro de cada fold de
+        entrenamiento y que se promedien las predicciones de las fotos por suelo.
+- [x] **VAL-06** Implementar el protocolo reutilizable en `src/` y presentarlo
       en una libreta de validación y línea base.
-- [ ] **VAL-07** Comprobar ausencia de solapamiento entre grupos y calcular
+- [x] **VAL-07** Comprobar ausencia de solapamiento entre grupos y calcular
       EMD por partición, promedio, dispersión y errores por muestra.
+  - Evidencia: ejecución de [02-validacion-y-linea-base.ipynb](libretas/02-validacion-y-linea-base.ipynb)
+    con [src/validacion.py](src/validacion.py), 24 suelos y 48 predicciones de validación.
 
 ## Etapa 6. Línea base reproducible
 
-- [ ] **BASE-01** Implementar referencias simples con el mismo protocolo.
-  - [ ] Evaluar la curva constante descrita por la organización.
-  - [ ] Evaluar una curva promedio calculada solo con el entrenamiento de cada
+- [x] **BASE-01** Implementar referencias simples con el mismo protocolo.
+  - [x] Evaluar la curva constante descrita por la organización.
+  - [x] Evaluar una curva promedio calculada solo con el entrenamiento de cada
         partición como referencia trivial del proyecto.
-  - [ ] Comparar resultados y guardar predicciones de validación.
-- [ ] **BASE-02** Probar el flujo con una ejecución pequeña antes de entrenar
+  - [x] Comparar resultados y guardar predicciones de validación.
+- [x] **BASE-02** Probar el flujo con una ejecución pequeña antes de entrenar
       modelos costosos.
-- [ ] **BASE-03** Registrar cada ejecución en `experimentos.csv`, respetando
+  - Evidencia: se ejecutaron ambas referencias con los 24 suelos sin usar redes.
+- [x] **BASE-03** Registrar cada ejecución en `experimentos.csv`, respetando
       su esquema: partición, parámetros, transformaciones, semilla y resultados.
-- [ ] **BASE-04** Incorporar resultados medidos y limitaciones en el README.
+- [x] **BASE-04** Incorporar resultados medidos y limitaciones en el README.
 
 ## Etapa 7. Mejoras y selección del modelo
 
-- [ ] **MOD-01** Elegir hipótesis de mejora apoyadas por la exploración.
-  - [ ] Considerar atributos de imagen y modelos clásicos como primer candidato.
-  - [ ] Evaluar escala física y agregación entre fotografías cuando corresponda.
-  - [ ] Considerar transferencia con `vision` solo si reglas, datos y tiempo lo
-        permiten; no es obligatorio usar redes.
-- [ ] **MOD-02** Implementar candidatos en `src/` y explicar su uso en libretas.
-- [ ] **MOD-03** Evaluar mejoras una a una con el protocolo fijado.
-  - [ ] Ajustar hiperparámetros usando validación, sin elegir por leaderboard.
-  - [ ] Registrar resultados negativos y coste de entrenamiento.
-  - [ ] Comparar todos los candidatos con la línea base y analizar variabilidad.
-  - [ ] Evitar búsquedas desproporcionadas para el número de suelos disponibles.
-- [ ] **MOD-04** Elegir y justificar el modelo final con hiperparámetros,
+- [x] **MOD-01** Elegir hipótesis de mejora apoyadas por la exploración.
+  - [x] Usar Ridge sobre atributos de imagen como primer candidato.
+  - [x] Agregar fotos por suelo y documentar por qué el PPM nativo no basta
+        para convertir los atributos de todas las fotos a escala física.
+  - [x] Usar transferencia con ResNet18 de ImageNet y dejar el ajuste de
+        `layer4` como opción según los recursos disponibles.
+- [x] **MOD-02** Implementar candidatos en `src/` y explicar su uso en libretas.
+  - Evidencia: [src/modelos.py](src/modelos.py) y
+    [03-modelos.ipynb](libretas/03-modelos.ipynb).
+- [x] **MOD-03** Evaluar mejoras una a una con el protocolo fijado.
+  - [x] Ajustar `alpha` de Ridge por EMD con validación interna a cada fold.
+  - [x] Registrar resultados negativos y coste de entrenamiento.
+  - [x] Comparar todos los candidatos con la línea base y analizar variabilidad.
+  - [x] Limitar la búsqueda inicial de Ridge a cuatro valores de `alpha`.
+  - Evidencia: experimentos 4, 5, 6 y 8 evaluados sobre los mismos cinco folds
+    guardados. `layer4` obtuvo 41.9637 de EMD por suelo frente a 57.1004 de
+    Ridge. El ajuste de 20 épocas por fold y su predicción tomaron 1032.9 s
+    en CPU. El experimento histórico 2 documenta el resultado desfavorable
+    del ajuste de toda la red.
+- [x] **MOD-04** Elegir y justificar el modelo final con hiperparámetros,
       transformaciones y posprocesamiento explícitos.
-- [ ] **MOD-05** Entrenar el modelo final, medir su duración y documentar cómo
+- [x] **MOD-05** Entrenar el modelo final, medir su duración y documentar cómo
       regenerar sus artefactos sin versionar pesos grandes.
+  - Evidencia: experimento 9. ResNet18 con `layer4` y cabeza monótona ajustada
+    durante 20 épocas con los 24 suelos, según la comparación del experimento 8.
+    El ajuste final tomó 250.7 s en CPU. Se regenera con la libreta 04 y las
+    duraciones se guardan en `datos/procesado/entrega/registro.json`.
 
 ## Etapa 8. Inferencia, entregas y evidencias
 
-- [ ] **SUB-01** Implementar inferencia reproducible hasta `submission.csv`.
-  - [ ] Aplicar transformaciones aprendidas y agregación por muestra.
-  - [ ] Justificar y validar el posprocesamiento de curvas.
-  - [ ] Comprobar columnas y orden contra `sample_submission.csv` real.
-  - [ ] Comprobar cobertura exacta de identificadores, sin duplicados ni extras.
-  - [ ] Comprobar valores finitos, rango 0–100, monotonía y final exactamente 100.
-  - [ ] Probar que las comprobaciones rechazan una entrega inválida.
-- [ ] **SUB-02** Documentar la generación del envío en una libreta final.
+- [x] **SUB-01** Implementar inferencia reproducible hasta `submission.csv`.
+  - [x] Aplicar transformaciones aprendidas y agregación por muestra.
+  - [x] Justificar y validar el posprocesamiento de curvas.
+  - [x] Comprobar columnas y orden contra `sample_submission.csv` real.
+  - [x] Comprobar cobertura exacta de identificadores, sin duplicados ni extras.
+  - [x] Comprobar valores finitos, rango 0–100, monotonía y final exactamente 100.
+  - [x] Probar que las comprobaciones rechazan una entrega inválida.
+  - Evidencia: CSV local validado con 10 filas y 12 columnas, registro con
+    SHA-256 y casos inválidos cubiertos por `tests/test_entrega.py`.
+- [x] **SUB-02** Documentar la generación del envío en
+      [04-envio-final.ipynb](libretas/04-envio-final.ipynb), ejecutada de principio a fin.
 - [ ] **SUB-03** Solicitar autorización antes de enviar a Kaggle; realizar y
       registrar al menos un envío válido cuando se autorice.
 - [ ] **SUB-04** Relacionar cada envío con experimento, commit y puntuación local.

@@ -79,3 +79,10 @@ include = ["src", "datos/descargar.py", "tests"]
 
 [tool.ty.terminal]
 error-on-warning = true
+
+[[tool.ty.overrides]]
+include = ["src/modelos.py"]
+
+[tool.ty.overrides.rules]
+# PyTorch, torchvision y timm solo están instalados con el grupo vision.
+import-not-found = "ignore"

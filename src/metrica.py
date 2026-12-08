@@ -1,7 +1,7 @@
 """Error local entre curvas acumuladas, según ``docs/overview.md``.
 
 La suma discreta integra diferencias sobre intervalos de log10(diámetro).
-Esta implementación local no sustituye la verificación del evaluador oficial.
+La ecuación coincide con la especificación de evaluación publicada por Kaggle.
 """
 
 import numpy as np

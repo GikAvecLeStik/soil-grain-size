@@ -45,6 +45,13 @@ La puntuación final es el promedio de EMD entre las muestras evaluadas.
 **Menor es mejor**: la métrica está en el intervalo de 0 a 500 y el valor 0
 corresponde a una predicción perfecta para curvas válidas.
 
+Se contrastó [la implementación local](../src/metrica.py) con la especificación
+de [Evaluation de Kaggle](https://www.kaggle.com/competitions/soil-grain-size-from-photos/overview/evaluation)
+y la [captura de su ecuación](EMD_formula.png). Coinciden la escala de los
+porcentajes, el uso del extremo izquierdo en cada uno de los diez intervalos,
+los pesos en `log10` y el promedio por suelo. Esta comprobación se hizo sobre
+la fórmula publicada. Las puntuaciones de Kaggle se registran por separado.
+
 ## Línea base proporcionada
 
 La línea base ignora las imágenes y asigna aproximadamente el 9.09 % de la masa

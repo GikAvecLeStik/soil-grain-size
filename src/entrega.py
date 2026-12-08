@@ -5,11 +5,14 @@ valores finitos, rango, monotonía y cierre en 100. No corrige ni reordena
 silenciosamente los valores; solo ordena las filas según la plantilla.
 """
 
+import csv
+from math import isfinite
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
-from pandas.api.types import is_bool_dtype, is_numeric_dtype
+from pandas.api.types import is_bool_dtype, is_complex_dtype, is_numeric_dtype
 
 COLUMNA_ID = "sample_id"
 COLUMNAS_GRANULOMETRIA = (
@@ -54,7 +57,7 @@ def validar_entrega(
         identificadores esperados y el orden exacto de las columnas.
     tolerancia : float, optional
         Margen absoluto para comparar con 0, 100 y la monotonía. Por defecto
-        ``1e-9``. No se usa para aceptar valores fuera del dominio.
+        ``1e-9``. Usa 0 para exigir todas las restricciones de forma exacta.
 
     Returns
     -------
@@ -67,7 +70,7 @@ def validar_entrega(
     TypeError
         Si alguna entrada no es un ``pandas.DataFrame``.
     ValueError
-        Si ``tolerancia`` es negativa.
+        Si ``tolerancia`` es negativa o no finita.
     ErrorEntrega
         Si la entrega o la plantilla incumplen alguna condición: columnas
         distintas, filas de más o de menos, identificadores duplicados,
@@ -85,8 +88,8 @@ def validar_entrega(
         raise TypeError("entrega debe ser un pandas.DataFrame.")
     if not isinstance(plantilla, pd.DataFrame):
         raise TypeError("plantilla debe ser un pandas.DataFrame.")
-    if tolerancia < 0:
-        raise ValueError("tolerancia debe ser no negativa.")
+    if not isfinite(tolerancia) or tolerancia < 0:
+        raise ValueError("tolerancia debe ser finita y no negativa.")
 
     errores: list[str] = []
     columnas_entrega = list(entrega.columns)
@@ -146,12 +149,16 @@ def validar_entrega(
     columnas_no_numericas = [
         columna
         for columna in COLUMNAS_GRANULOMETRIA
-        if not is_numeric_dtype(valores[columna]) or is_bool_dtype(valores[columna])
+        if (
+            not is_numeric_dtype(valores[columna])
+            or is_bool_dtype(valores[columna])
+            or is_complex_dtype(valores[columna])
+        )
     ]
     if columnas_no_numericas:
         raise ErrorEntrega(
             _formatear_errores(
-                [f"Columnas no numéricas o booleanas: {columnas_no_numericas}."]
+                [f"Columnas con valores que no son reales: {columnas_no_numericas}."]
             )
         )
 
@@ -199,7 +206,42 @@ def validar_archivo_entrega(
     if not ruta.is_file():
         raise ErrorEntrega(f"No existe el archivo de entrega: {ruta}.")
     try:
-        entrega = pd.read_csv(ruta, dtype={COLUMNA_ID: str})
-    except (pd.errors.EmptyDataError, pd.errors.ParserError, ValueError) as error:
+        with ruta.open(encoding="utf-8-sig", newline="") as archivo:
+            filas = csv.reader(archivo, strict=True)
+            encabezado = next(filas, [])
+            if encabezado != list(COLUMNAS_ESPERADAS):
+                raise ErrorEntrega(
+                    "El encabezado no coincide con las columnas esperadas."
+                )
+            for fila in filas:
+                if len(fila) != len(encabezado):
+                    raise ErrorEntrega(
+                        f"La línea {filas.line_num} tiene {len(fila)} campos; "
+                        f"se esperaban {len(encabezado)}."
+                    )
+            archivo.seek(0)
+            entrega = pd.read_csv(archivo, dtype={COLUMNA_ID: str})
+    except ErrorEntrega:
+        raise
+    except (OSError, csv.Error, ValueError) as error:
         raise ErrorEntrega(f"No se pudo leer la entrega {ruta}: {error}") from error
     return validar_entrega(entrega, plantilla, tolerancia=tolerancia)
+
+
+def guardar_entrega(
+    entrega: pd.DataFrame, plantilla: pd.DataFrame, ruta: Path
+) -> pd.DataFrame:
+    """Valida el CSV de forma exacta y conserva cualquier archivo previo distinto."""
+    ordenada = validar_entrega(entrega, plantilla, tolerancia=0)
+    with TemporaryDirectory(dir=ruta.parent) as carpeta:
+        temporal = Path(carpeta) / ruta.name
+        ordenada.to_csv(temporal, index=False)
+        verificada = validar_archivo_entrega(temporal, plantilla, tolerancia=0)
+        try:
+            ruta.hardlink_to(temporal)
+        except FileExistsError as error:
+            if ruta.read_bytes() != temporal.read_bytes():
+                raise FileExistsError(
+                    f"Ya existe una entrega distinta en {ruta}. Consérvala en otra ruta primero."
+                ) from error
+    return verificada

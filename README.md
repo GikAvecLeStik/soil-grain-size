@@ -1,5 +1,7 @@
 # Predicción de distribuciones granulométricas de suelo a partir de fotos
 
+**Equipo:** Gabriela Aydee Miranda, Jesús Flores Lacarra e Ian Alonso Zepeda Godoy.
+
 El avance y las tareas pendientes se registran en [TODOS.md](TODOS.md).
 Los motivos de las decisiones se documentan en [docs/deciciones.md](docs/deciciones.md).
 El código y la documentación propios se distribuyen bajo [licencia MIT](LICENSE);
@@ -172,18 +174,48 @@ La posición equivalente, el número de equipos y las capturas siguen pendientes
 
 ## 7. Qué haríamos con más tiempo
 
-Ampliaríamos el conjunto de suelos etiquetados y fotografiaríamos los mismos
-suelos con varias cámaras y una referencia de escala. Así podríamos evaluar
-Ridge y ResNet18 en suelos y cámaras no vistos, y medir si calibrar la escala
-mejora las predicciones.
+Con mayor disponibilidad de tiempo y recursos, nuestra prioridad sería
+ampliar el conjunto de suelos etiquetados e incorporar un protocolo sistemático
+de captura en el que cada muestra física sea fotografiada con múltiples cámaras
+junto a una referencia métrica de escala. Esto permitiría evaluar de forma más
+rigurosa la capacidad de generalización de Ridge y ResNet18 ante combinaciones
+de suelos y dispositivos ópticos no vistos durante el entrenamiento, así como
+cuantificar con evidencia empírica si la calibración explícita de la escala
+física (`ppm`) reduce el error EMD en las predicciones granulométricas.
 
 ## 8. Equipo y uso de IA
 
-- Pendiente por redactar al final \*
-- Codex asistió en la reorganización de las libretas, la implementación del
-  protocolo de validación, la ejecución de las referencias y la reevaluación
-  de los modelos de imagen. También asistió en el ajuste final, la generación
-  del CSV y las pruebas de formato de entrega.
+### Integrantes y contribuciones
+
+- **Gabriela Miranda:** definición de la estructura inicial del proyecto y del
+  entorno con `uv`, desarrollo del preprocesamiento, limpieza y análisis
+  exploratorio inicial, implementación de los primeros experimentos de línea
+  base (`Ridge`) y ajuste fino (`ResNet18`), validación estricta de entregas,
+  gestión de los envíos en Kaggle y mantenimiento general del repositorio y del
+  sitio web.
+- **Jesús Flores Lacarra:** diseño modular de los componentes en `src/`,
+  implementación de la suite de pruebas unitarias (`tests/`), redacción de la
+  documentación técnica y del registro de decisiones (`DEVELOPMENT.md`,
+  `TODOS.md`, `docs/`), consolidación del flujo de libretas `01`–`04` y
+  construcción y despliegue del sitio de documentación en GitHub Pages.
+- **Ian Zepeda:** cierre de la etapa de entorno y calidad de código:
+  resolución de hallazgos y formateo con Ruff,
+  verificación de instalación reproducible en copia limpia y auditoría de `.gitignore`, incorporación del guardado verificado en la libreta de
+  preprocesamiento y redacción de secciones finales de este `README.md`.
+
+### Uso de inteligencia artificial
+
+- **Codex** asistió en la refactorización y consolidación de las libretas, la
+  implementación modular del protocolo de validación, la ejecución sistemática
+  de las referencias, la reevaluación y ajuste final de los modelos de imagen,
+  así como en la generación y verificación automatizada del formato de entrega
+  (`submission.csv`).
+- **Antigravity (Gemini)** asistió en el análisis del código y las libretas, la
+  corrección de hallazgos de calidad estática , la comprobación del
+  entorno en copia limpia , la auditoría de `.gitignore`  y
+  el refinamiento de la redacción de este documento.
+
+Todas las decisiones de diseño experimental, la validación de resultados, los envíos a Kaggle y la verificación del código fueron supervisados y aprobados por los integrantes del equipo.
 
 ## 9. Cómo reproducirlo
 

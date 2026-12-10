@@ -21,7 +21,7 @@
         <a href="#resultados">Resultados</a>
         <a href="#codigo">Código</a>
       </nav>
-      <a class="repo-link" href="https://github.com/JesusF10/soil-grain-size">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="repo-link" href="https://github.com/GikAvecLeStik/soil-grain-size">GitHub <span aria-hidden="true">↗</span></a>
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
@@ -82,7 +82,7 @@
             EMD = ∑<sub>i=1</sub><sup>10</sup> |F<sub>i</sub> − F̂<sub>i</sub>| · [log<sub>10</sub>(x<sub>i+1</sub>) − log<sub>10</sub>(x<sub>i</sub>)]
           </div>
           <p>Se usan 10 intervalos y se promedia el error de todos los suelos evaluados. La puntuación va de 0 a 500. <strong>Menor es mejor.</strong></p>
-          <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/metrica.py#L17">Ver implementación de EMD <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/metrica.py#L17">Ver implementación de EMD <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="metric-demo panel">
           <div class="metric-demo-title">
@@ -151,7 +151,7 @@
           <h3>Cambio de cámaras y escala</h3>
           <p>Las cámaras de prueba son distintas de las de entrenamiento. Además, 124 de las 127 fotos de entrenamiento tienen dimensiones diferentes de las nativas. Por eso el PPM del catálogo sirve para diagnosticar la escala, y el modelo trabaja con imágenes redimensionadas sin usarlo como conversión física.</p>
         </aside>
-        <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/docs/datos.md">Consultar el inventario y el esquema completo <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/docs/datos.md">Consultar el inventario y el esquema completo <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -172,7 +172,7 @@
         <header class="notebook-header">
           <span class="notebook-number" aria-label="Libreta 01">01</span>
           <h3>Exploración y preparación</h3>
-          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/01-exploracion.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+          <a class="source-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/01-exploracion.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
         </header>
         <div class="notebook-body">
           <div>
@@ -202,7 +202,7 @@
         <header class="notebook-header">
           <span class="notebook-number" aria-label="Libreta 02">02</span>
           <h3>Validación y línea base</h3>
-          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/02-validacion-y-linea-base.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+          <a class="source-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/02-validacion-y-linea-base.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
         </header>
         <div class="notebook-body">
           <div>
@@ -230,7 +230,7 @@
         <header class="notebook-header">
           <span class="notebook-number" aria-label="Libreta 03">03</span>
           <h3>Comparación de modelos</h3>
-          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/03-modelos.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+          <a class="source-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/03-modelos.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
         </header>
         <div class="notebook-body">
           <div>
@@ -264,7 +264,7 @@
         <header class="notebook-header">
           <span class="notebook-number" aria-label="Libreta 04">04</span>
           <h3>Ajuste y envío final</h3>
-          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/04-envio-final.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+          <a class="source-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/04-envio-final.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
         </header>
         <div class="notebook-body">
           <div>
@@ -329,11 +329,11 @@ SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
       <details class="archive">
         <summary>Libretas de respaldo del desarrollo inicial</summary>
         <ul>
-          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/01_preprocesamiento.ipynb">Preprocesamiento</a>, primera inspección de CSV, nombres de fotos y metadatos.</li>
-          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/02_limpieza.ipynb">Limpieza</a>, diagnóstico de faltantes, codificación y separación de atributos.</li>
-          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/03_eda.ipynb">Exploración</a>, curvas, percentiles y cobertura fotográfica. Estas tres libretas se integraron en la libreta 01.</li>
-          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/04_baseline_validacion.ipynb">Validación inicial</a>, embeddings congelados y Ridge con validación por suelo.</li>
-          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/05_entrenamiento.ipynb">Entrenamiento inicial</a>, pruebas de ajuste completo y parcial de la red. La libreta 03 compara los candidatos finales con las particiones de la 02.</li>
+          <li><a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/respaldo/01_preprocesamiento.ipynb">Preprocesamiento</a>, primera inspección de CSV, nombres de fotos y metadatos.</li>
+          <li><a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/respaldo/02_limpieza.ipynb">Limpieza</a>, diagnóstico de faltantes, codificación y separación de atributos.</li>
+          <li><a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/respaldo/03_eda.ipynb">Exploración</a>, curvas, percentiles y cobertura fotográfica. Estas tres libretas se integraron en la libreta 01.</li>
+          <li><a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/respaldo/04_baseline_validacion.ipynb">Validación inicial</a>, embeddings congelados y Ridge con validación por suelo.</li>
+          <li><a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/libretas/respaldo/05_entrenamiento.ipynb">Entrenamiento inicial</a>, pruebas de ajuste completo y parcial de la red. La libreta 03 compara los candidatos finales con las particiones de la 02.</li>
         </ul>
       </details>
     </section>
@@ -421,7 +421,7 @@ SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
               <tr><th scope="row"><a href="#mod-validacion"><code>src/validacion.py</code></a></th><td>Particiones por suelo y referencias sin fotos.</td><td>Particiones y líneas base en <a href="#libreta-02">02</a>. Verificación de los folds en <a href="#libreta-03">03</a>.</td></tr>
               <tr><th scope="row"><a href="#mod-modelos"><code>src/modelos.py</code></a></th><td>Transformaciones de imagen, Ridge, ajuste de <code>layer4</code> y curvas.</td><td>Evaluación en <a href="#libreta-03">03</a>. Ajuste e inferencia final en <a href="#libreta-04">04</a>.</td></tr>
               <tr><th scope="row"><a href="#mod-entrega"><code>src/entrega.py</code></a></th><td>Validación, orden y escritura del CSV.</td><td>Generación del archivo en <a href="#libreta-04">04</a>.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/JesusF10/soil-grain-size/blob/main/src/__init__.py"><code>src/__init__.py</code></a></th><td>Identifica a <code>src</code> como paquete de Python.</td><td>Imports <code>from src.…</code> a lo largo de las cuatro libretas.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/__init__.py"><code>src/__init__.py</code></a></th><td>Identifica a <code>src</code> como paquete de Python.</td><td>Imports <code>from src.…</code> a lo largo de las cuatro libretas.</td></tr>
             </tbody>
           </table>
         </div>
@@ -432,7 +432,7 @@ SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
             <div>
               <p>Si el ZIP todavía no está en <code>datos/</code>, <code>main()</code> llama a la CLI de Kaggle. Luego verifica que los archivos no estén ya extraídos, descomprime el ZIP y lo conserva.</p>
               <pre><code>uv run --locked python datos/descargar.py</code></pre>
-              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/datos/descargar.py#L11">Ver <code>main()</code> <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/datos/descargar.py#L11">Ver <code>main()</code> <span aria-hidden="true">↗</span></a>
             </div>
           </details>
           <details id="mod-preprocesamiento">
@@ -443,7 +443,7 @@ SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
     with Image.open(ruta) as imagen:
         imagen.load()
         return imagen.width, imagen.height, int(imagen.getexif().get(274, 1))</code></pre>
-              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/preprocesamiento.py#L47">Ver funciones de preparación <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/preprocesamiento.py#L47">Ver funciones de preparación <span aria-hidden="true">↗</span></a>
             </div>
           </details>
           <details id="mod-metrica">
@@ -452,7 +452,7 @@ SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
               <p><code>emd()</code> compara matrices de curvas reales y predichas. El último punto cierra la distribución, así que la suma usa los valores de la izquierda de cada uno de los diez intervalos. El módulo comparte los pesos <code>W</code> con la pérdida de entrenamiento de <code>layer4</code>.</p>
               <pre><code>W = np.diff(np.log10(X))
 SEMILLA = 42</code></pre>
-              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/metrica.py#L11">Ver pesos y función de evaluación <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/metrica.py#L11">Ver pesos y función de evaluación <span aria-hidden="true">↗</span></a>
             </div>
           </details>
           <details id="mod-validacion">
@@ -462,7 +462,7 @@ SEMILLA = 42</code></pre>
               <pre><code>constante = np.linspace(100 / 11, 100, 11).round(2)
 # Dentro de cada fold se excluyen los suelos de validación.
 media = etiquetas.loc[folds.ne(fold)].mean().to_numpy()</code></pre>
-              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/validacion.py#L13">Ver particiones y referencias <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/validacion.py#L13">Ver particiones y referencias <span aria-hidden="true">↗</span></a>
             </div>
           </details>
           <details id="mod-modelos">
@@ -475,7 +475,7 @@ media = etiquetas.loc[folds.ne(fold)].mean().to_numpy()</code></pre>
         .groupby(level=0)
         .mean()
     )</code></pre>
-              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/modelos.py#L121">Ver Ridge y <code>ResNetCurvas</code> <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/modelos.py#L121">Ver Ridge y <code>ResNetCurvas</code> <span aria-hidden="true">↗</span></a>
             </div>
           </details>
           <details id="mod-entrega">
@@ -486,15 +486,15 @@ media = etiquetas.loc[folds.ne(fold)].mean().to_numpy()</code></pre>
 
 entrega = validar_archivo_entrega("submission.csv", plantilla)
 assert entrega.shape == (10, 12)</code></pre>
-              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/entrega.py#L192">Ver validación y escritura <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/src/entrega.py#L192">Ver validación y escritura <span aria-hidden="true">↗</span></a>
             </div>
           </details>
         </div>
-        <p class="test-links">Las pruebas se ejecutan aparte de las libretas. Cubren la <a href="https://github.com/JesusF10/soil-grain-size/blob/main/tests/test_metrica.py">EMD</a>, la <a href="https://github.com/JesusF10/soil-grain-size/blob/main/tests/test_preprocesamiento.py">limpieza de tablas</a> y la <a href="https://github.com/JesusF10/soil-grain-size/blob/main/tests/test_entrega.py">generación y los rechazos de entregas</a>.</p>
+        <p class="test-links">Las pruebas se ejecutan aparte de las libretas. Cubren la <a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/tests/test_metrica.py">EMD</a>, la <a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/tests/test_preprocesamiento.py">limpieza de tablas</a> y la <a href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/tests/test_entrega.py">generación y los rechazos de entregas</a>.</p>
         <details class="archive" id="reproduccion">
           <summary>Reproducción de la entrega</summary>
           <p>El flujo se reprodujo en un clon local con las dependencias fijadas, el ZIP de datos y los pesos en caché. La ejecución de las cuatro libretas generó el mismo <code>submission.csv</code>, con el mismo SHA-256.</p>
-          <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/README.md#9-c%C3%B3mo-reproducirlo">Consultar los pasos de reproducción <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="https://github.com/GikAvecLeStik/soil-grain-size/blob/main/README.md#9-c%C3%B3mo-reproducirlo">Consultar los pasos de reproducción <span aria-hidden="true">↗</span></a>
         </details>
       </div>
     </section>
@@ -504,7 +504,7 @@ assert entrega.shape == (10, 12)</code></pre>
     <div class="shell footer-inner">
       <p>Soil Grain Size from Photos · Desarrollo del proyecto</p>
       <div>
-        <a href="https://github.com/JesusF10/soil-grain-size">Repositorio <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/GikAvecLeStik/soil-grain-size">Repositorio <span aria-hidden="true">↗</span></a>
         <a href="https://www.kaggle.com/competitions/soil-grain-size-from-photos/">Competencia <span aria-hidden="true">↗</span></a>
         <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
       </div>

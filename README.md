@@ -2,14 +2,30 @@
 
 **Equipo:** Gabriela Aydee Miranda, Jesús Flores Lacarra e Ian Alonso Zepeda Godoy.
 
-El avance y las tareas pendientes se registran en [TODOS.md](TODOS.md).
-Los motivos de las decisiones se documentan en [docs/deciciones.md](docs/deciciones.md).
+El avance y las tareas pendientes se registran en [TODOS.md](TODOS.md),
+la bitácora de resultados medidos en [experimentos.csv](experimentos.csv) y
+los motivos de las decisiones en [docs/deciciones.md](docs/deciciones.md).
 El código y la documentación propios se distribuyen bajo [licencia MIT](LICENSE);
 los datos y materiales de terceros conservan sus condiciones originales.
 
 ## Página web
 
 Se puede acceder a la página web del proyecto en [Sitio](https://gikaveclestik.github.io/soil-grain-size/).
+
+## Estructura del repositorio
+
+```text
+soil-grain-size/
+├── datos/           # Descargador de Kaggle (datos/descargar.py); los datos crudos y procesados se ignoran en Git
+├── docs/            # Documentación de la competencia, decisiones y sitio estático (GitHub Pages)
+├── leaderboard/     # Evidencia de envíos y puntuaciones en Kaggle
+├── libretas/        # Flujo principal 01–04 (exploración, validación, modelos y envío final) y respaldo/
+├── src/             # Módulos reutilizables (preprocesamiento, métrica EMD, validación, modelos y entrega)
+├── tests/           # Pruebas unitarias (preprocesamiento, métrica y validación de entregas)
+├── DEVELOPMENT.md   # Guía detallada de instalación, entorno uv y herramientas de calidad
+├── TODOS.md         # Registro de tareas y evidencias por etapa
+└── experimentos.csv # Bitácora cuantitativa de experimentos
+```
 
 ## 1. El problema
 
@@ -102,8 +118,8 @@ depende del conjunto privado.
 La validación local usa cinco particiones de `GroupKFold` sin barajar, agrupadas
 por `sample_id` sobre las 127 fotos de entrenamiento. Cada partición valida
 entre cuatro y cinco suelos, con todas las fotos de cada suelo en el mismo
-grupo. Para comparar modelos de imágenes se promediarán las predicciones por
-suelo y las transformaciones aprendidas se ajustarán dentro de cada partición
+grupo. Para comparar modelos de imágenes se promedian las predicciones por
+suelo y las transformaciones aprendidas se ajustan dentro de cada partición
 de entrenamiento. La validación mide generalización a suelos nuevos con las
 cámaras disponibles en entrenamiento. Las cámaras de prueba son distintas.
 
@@ -170,7 +186,16 @@ validación local, que usa suelos y cámaras distintos a los de prueba.
 
 La EMD local se usó para elegir el modelo de la libreta 04. El CSV validado de
 Ridge queda como respaldo local en `datos/procesado/entrega_ridge/`.
-La posición equivalente, el número de equipos y las capturas siguen pendientes.
+
+### Evidencia del envío en Kaggle
+
+La captura del envío con mejor puntuación privada (**66.39259** en tabla privada
+y **73.74679** en tabla pública, registrado en el experimento 7) se conserva en
+[leaderboard/envio_kaggle.png](leaderboard/envio_kaggle.png):
+
+![Evidencia del envío en Kaggle con puntuación privada de 66.39259 y pública de 73.74679](leaderboard/envio_kaggle.png)
+
+
 
 ## 7. Qué haríamos con más tiempo
 

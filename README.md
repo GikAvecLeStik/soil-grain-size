@@ -5,6 +5,10 @@ Los motivos de las decisiones se documentan en [docs/deciciones.md](docs/decicio
 El código y la documentación propios se distribuyen bajo [licencia MIT](LICENSE);
 los datos y materiales de terceros conservan sus condiciones originales.
 
+## Página web
+
+Se puede acceder a la página web del proyecto en [Sitio](https://gikaveclestik.github.io/soil-grain-size/).
+
 ## 1. El problema
 
 Este proyecto aborda la competencia de Kaggle
@@ -114,12 +118,12 @@ TEST_XX,9.09,18.18,27.27,36.36,45.45,54.55,63.64,72.73,81.82,90.91,100.00
 
 Las dos referencias se evaluaron con las mismas particiones.
 
-| Referencia | EMD promedio por suelo (24 suelos) | Desviación entre particiones |
-| --- | ---: | ---: |
-| Curva constante | 102.0200 | 13.1725 |
-| Curva media del entrenamiento de cada partición | 91.3661 | 10.5108 |
-| Ridge con ResNet18 congelada | 57.1004 | 12.7228 |
-| ResNet18 con ajuste de `layer4` | 41.9637 | 15.5654 |
+| Referencia                                      | EMD promedio por suelo (24 suelos) | Desviación entre particiones |
+| ----------------------------------------------- | ---------------------------------: | ---------------------------: |
+| Curva constante                                 |                           102.0200 |                      13.1725 |
+| Curva media del entrenamiento de cada partición |                            91.3661 |                      10.5108 |
+| Ridge con ResNet18 congelada                    |                            57.1004 |                      12.7228 |
+| ResNet18 con ajuste de `layer4`                 |                            41.9637 |                      15.5654 |
 
 La curva media da el mismo peso a cada suelo de entrenamiento. Ridge mejoró esa
 referencia en los cinco folds. Se promediaron los embeddings de las fotos de cada
@@ -148,15 +152,30 @@ fotos de prueba tomó 12.4 s.
 ## 6. El resultado
 
 La libreta 04 generó `submission.csv` con los 10 suelos de prueba y las 11
-columnas objetivo en el orden de la plantilla. El ajuste final está registrado
-como experimento 9 y se apoya en la EMD local de **41.9637 por suelo** del
-experimento 8. El CSV validado de Ridge queda como respaldo local en
-`datos/procesado/entrega_ridge/`. La puntuación de Kaggle, la posición y
-las capturas aún están pendientes de un envío autorizado.
+columnas objetivo en el orden de la plantilla. Las puntuaciones públicas y
+privadas de ambos envíos fueron confirmadas por el usuario.
+
+| Modelo                          | Experimento de validación / ajuste final | EMD local por suelo ↓ | EMD pública de Kaggle ↓ | EMD privada de Kaggle ↓ |
+| ------------------------------- | ---------------------------------------- | --------------------: | ----------------------: | ----------------------: |
+| Ridge con ResNet18 congelada    | 6 / 7                                    |               57.1004 |                73.74679 |            **66.39259** |
+| ResNet18 con ajuste de `layer4` | 8 / 9                                    |           **41.9637** |            **71.35592** |                66.92206 |
+
+`layer4` mejoró **15.1367** puntos de EMD en validación local y **2.39087**
+puntos en la tabla pública. En la tabla privada, **Ridge obtuvo 0.52947
+puntos menos**. El orden de los modelos cambió entre los dos subconjuntos de
+prueba. Esto limita lo que podemos inferir de la tabla pública y de nuestra
+validación local, que usa suelos y cámaras distintos a los de prueba.
+
+La EMD local se usó para elegir el modelo de la libreta 04. El CSV validado de
+Ridge queda como respaldo local en `datos/procesado/entrega_ridge/`.
+La posición equivalente, el número de equipos y las capturas siguen pendientes.
 
 ## 7. Qué haríamos con más tiempo
 
-Pendiente de los resultados y las limitaciones observadas durante el proyecto.
+Ampliaríamos el conjunto de suelos etiquetados y fotografiaríamos los mismos
+suelos con varias cámaras y una referencia de escala. Así podríamos evaluar
+Ridge y ResNet18 en suelos y cámaras no vistos, y medir si calibrar la escala
+mejora las predicciones.
 
 ## 8. Equipo y uso de IA
 
@@ -264,3 +283,13 @@ El contexto de este README se basa en los siguientes documentos del repositorio:
 - [Descripción general y evaluación](docs/overview.md).
 - [Descripción de datos](docs/datos.md).
 - [Resumen de reglas](docs/reglas.md).
+
+### Presentación del proyecto
+
+El sitio estático comienza en [docs/index.html](docs/index.html). El
+[workflow de GitHub Pages](.github/workflows/pages.yml) publica la página,
+sus estilos, su JavaScript y los recursos de `docs/media/` cuando cambian
+en `main`. También se puede ejecutar manualmente desde **Actions**.
+
+Para habilitar este despliegue, selecciona **GitHub Actions** como fuente en
+**Settings → Pages → Build and deployment**.

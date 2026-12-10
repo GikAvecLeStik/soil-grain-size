@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Desarrollo del proyecto Soil Grain Size from Photos: exploración de datos, validación, comparación de modelos y resultados de la competencia.">
+  <meta name="theme-color" content="#111216">
+  <title>Granulometría a partir de fotos · Desarrollo del proyecto</title>
+  <link rel="stylesheet" href="guia.css">
+  <script src="guia.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#inicio"><span class="grain-mark" aria-hidden="true"></span> Granulometría</a>
+      <nav aria-label="Secciones del proyecto">
+        <a href="#problema">Problema</a>
+        <a href="#datos">Datos</a>
+        <a href="#libretas">Desarrollo</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#codigo">Código</a>
+      </nav>
+      <a class="repo-link" href="https://github.com/JesusF10/soil-grain-size">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="reading-progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="hero-section" id="inicio" aria-labelledby="titulo">
+      <div class="shell hero">
+        <div class="hero-copy">
+          <a class="section-label" href="https://www.kaggle.com/competitions/soil-grain-size-from-photos/">Competencia de Kaggle <span aria-hidden="true">↗</span></a>
+          <h1 id="titulo">Granulometría<br>a partir de <em>fotos</em></h1>
+          <p>Estimamos la distribución de tamaños de partículas de un suelo a partir de fotografías. Comparamos Ridge y ResNet18 con el mismo protocolo y generamos una curva por muestra de prueba.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#libretas">Ver el desarrollo <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#resultados">Ver resultados</a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <!-- ImageGen prompt: Photorealistic editorial macro photograph for the header of a university geotechnical study guide. Very wide horizontal composition, filled edge to edge by the surface of a natural dry soil sample on a lab tray, with cohesive pale sand, ochre granules and scattered dark angular small gravel, visible variation from fine grains to coarse particles. Top-down camera, soft low-angle raking light to bring out real grain textures, earthy rusty terracotta and sand palette with a few deep charcoal pebbles. The lower right has the most distinct gravel. Documentary and tactile, no hands, no plants, no instruments, no borders, no text, no marks, no logos. It is a decorative illustration, not a scientific figure or a competition photo. -->
+          <img src="media/textura-suelo.webp" alt="Ilustración de suelo seco con arena fina y fragmentos angulosos de grava" width="1200" height="400" fetchpriority="high">
+          <figcaption>Textura de suelo · Ilustración generada con IA</figcaption>
+        </figure>
+        <dl class="hero-stats">
+          <div><dt>Suelos etiquetados</dt><dd>24</dd></div>
+          <div><dt>Suelos de prueba</dt><dd>10</dd></div>
+          <div><dt>Diámetros por curva</dt><dd>11</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="shell chapter" id="problema" aria-labelledby="problema-titulo">
+      <div class="section-heading">
+        <p class="section-label">Problema y evaluación</p>
+        <h2 id="problema-titulo">De una foto a una curva</h2>
+        <p>La granulometría indica qué proporción de la masa del suelo corresponde a partículas de distintos tamaños. Caracterizarla ayuda a entender propiedades como el drenaje y el asentamiento. La competencia, organizada por el Instituto de Ingeniería Geotécnica de BOKU, plantea estimar esa distribución con fotografías de la superficie.</p>
+      </div>
+
+      <div class="two-up">
+        <article class="panel">
+          <h3>Qué entra al modelo</h3>
+          <p>Varias fotos de una misma muestra, tomadas desde distintas capturas o con distintas cámaras. Cada muestra etiquetada tiene una sola curva de laboratorio, medida mediante tamizado y sedimentación. Los valores se interpolaron sobre el eje logarítmico de diámetros.</p>
+        </article>
+        <article class="panel">
+          <h3>Qué se espera predecir</h3>
+          <p>Una curva acumulada por suelo con 11 valores de 0 a 100. Si en la columna <code>2</code> aparece 64, el 64 % de la masa está formado por partículas menores de 2 mm. La curva es no decreciente y termina en 100 a los 200 mm.</p>
+        </article>
+      </div>
+
+      <div class="diameters" aria-label="Once diámetros de referencia en milímetros">
+        <strong>Diámetros (mm)</strong>
+        <span>0.002</span><span>0.0063</span><span>0.02</span><span>0.063</span><span>0.2</span><span>0.63</span><span>2</span><span>6.3</span><span>20</span><span>63</span><span>200</span>
+      </div>
+
+      <div class="metric-layout" id="metrica">
+        <div class="metric-copy">
+          <h3>Cómo se mide el error</h3>
+          <p>La distancia EMD suma el área entre la curva real y la predicha sobre el eje logarítmico del diámetro. Cada diferencia absoluta en porcentaje acumulado se pondera por el ancho logarítmico del intervalo correspondiente.</p>
+          <div class="formula" aria-label="EMD igual a la suma para i de 1 a 10 del valor absoluto de F sub i menos F predicha sub i multiplicado por logaritmo base 10 de x sub i más 1 menos logaritmo base 10 de x sub i">
+            EMD = ∑<sub>i=1</sub><sup>10</sup> |F<sub>i</sub> − F̂<sub>i</sub>| · [log<sub>10</sub>(x<sub>i+1</sub>) − log<sub>10</sub>(x<sub>i</sub>)]
+          </div>
+          <p>Se usan 10 intervalos y se promedia el error de todos los suelos evaluados. La puntuación va de 0 a 500. <strong>Menor es mejor.</strong></p>
+          <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/metrica.py#L17">Ver implementación de EMD <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="metric-demo panel">
+          <div class="metric-demo-title">
+            <h3>Compara dos predicciones</h3>
+            <output id="valor-emd" for="prediccion-constante prediccion-cercana" aria-live="polite"></output>
+          </div>
+          <fieldset class="segmented" id="opciones-emd" hidden>
+            <legend class="sr-only">Predicción que se compara con la curva ilustrativa</legend>
+            <label><input id="prediccion-constante" type="radio" name="prediccion" value="constante" checked><span>Curva constante</span></label>
+            <label><input id="prediccion-cercana" type="radio" name="prediccion" value="cercana"><span>Curva cercana</span></label>
+          </fieldset>
+          <canvas id="curvas-emd" role="img" aria-label="Gráfica de porcentajes acumulados por diámetro. El detalle del ejemplo está debajo." hidden></canvas>
+          <div class="legend" id="leyenda-emd" hidden>
+            <span><i class="observed" aria-hidden="true"></i>Curva real ilustrativa</span>
+            <span><i class="predicted" aria-hidden="true"></i>Predicción</span>
+          </div>
+          <figcaption>Ejemplo ilustrativo para entender la métrica. La EMD suma las áreas sombreadas.</figcaption>
+          <details>
+            <summary>Ver el cálculo de un intervalo</summary>
+            <p>Entre 0.2 y 0.63 mm, la curva real ilustrativa marca 22 % en el límite izquierdo. La constante marca 45.45 %. Este intervalo aporta |22 − 45.45| × log<sub>10</sub>(0.63 / 0.2) ≈ 11.69 a la EMD.</p>
+          </details>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band" id="datos" aria-labelledby="datos-titulo">
+      <div class="shell chapter">
+        <div class="section-heading">
+          <p class="section-label">Inventario y calidad</p>
+          <h2 id="datos-titulo">Los datos de la competencia</h2>
+          <p>La unidad de predicción es el suelo. Las 162 fotografías amplían la cobertura visual, pero representan 34 muestras distintas entre entrenamiento y prueba.</p>
+        </div>
+        <div class="two-up">
+          <article class="panel">
+            <div class="dataset-heading"><h3>Entrenamiento</h3><span>24 suelos · 127 fotos</span></div>
+            <ul class="camera-list">
+              <li><span>Motorola Edge</span><span class="track"><i style="--fill: 100%"></i></span><b>69</b></li>
+              <li><span>Samsung A52</span><span class="track"><i style="--fill: 79.71%"></i></span><b>55</b></li>
+              <li><span>Motorola Edge 60 Fusion</span><span class="track"><i style="--fill: 4.35%"></i></span><b>3</b></li>
+            </ul>
+          </article>
+          <article class="panel">
+            <div class="dataset-heading"><h3>Prueba</h3><span>10 suelos · 35 fotos</span></div>
+            <ul class="camera-list test-cameras">
+              <li><span>iPhone 16</span><span class="track"><i style="--fill: 30.43%"></i></span><b>21</b></li>
+              <li><span>iPhone 14</span><span class="track"><i style="--fill: 20.29%"></i></span><b>14</b></li>
+            </ul>
+            <p class="muted">Hay entre 3 y 8 fotos por suelo de entrenamiento y entre 3 y 5 por suelo de prueba.</p>
+          </article>
+        </div>
+
+        <div class="table-box" tabindex="0" role="region" aria-label="Archivos proporcionados">
+          <table>
+            <caption>Qué contiene cada archivo de origen</caption>
+            <thead><tr><th scope="col">Recurso</th><th scope="col">Contenido y uso</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>Training_labels_updated.csv</code></th><td>Una fila por suelo etiquetado con su ID y los 11 porcentajes acumulados.</td></tr>
+              <tr><th scope="row">Carpetas de fotos</th><td>Imágenes de entrenamiento y prueba. Los nombres permiten recuperar cámara, suelo e índice de captura.</td></tr>
+              <tr><th scope="row"><code>ppm_updated.csv</code></th><td>Catálogo de cinco cámaras con resolución nativa y píxeles por milímetro.</td></tr>
+              <tr><th scope="row"><code>sample_submission.csv</code></th><td>Plantilla con los IDs de los diez suelos de prueba y los encabezados esperados. Sus ceros son marcadores.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="note">
+          <h3>Cambio de cámaras y escala</h3>
+          <p>Las cámaras de prueba son distintas de las de entrenamiento. Además, 124 de las 127 fotos de entrenamiento tienen dimensiones diferentes de las nativas. Por eso el PPM del catálogo sirve para diagnosticar la escala, y el modelo trabaja con imágenes redimensionadas sin usarlo como conversión física.</p>
+        </aside>
+        <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/docs/datos.md">Consultar el inventario y el esquema completo <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="shell chapter" id="libretas" aria-labelledby="libretas-titulo">
+      <div class="section-heading">
+        <p class="section-label">Desarrollo experimental</p>
+        <h2 id="libretas-titulo">De los datos al envío</h2>
+        <p>Las cuatro libretas documentan el proceso. Primero preparamos las fotografías y definimos la validación por suelo. Después medimos los modelos con las mismas particiones y reentrenamos el elegido para generar el CSV.</p>
+      </div>
+      <ol class="route" aria-label="Orden de ejecución">
+        <li><a href="#libreta-01"><span>01</span> Explorar</a></li>
+        <li><a href="#libreta-02"><span>02</span> Validar</a></li>
+        <li><a href="#libreta-03"><span>03</span> Comparar</a></li>
+        <li><a href="#libreta-04"><span>04</span> Generar el CSV</a></li>
+      </ol>
+
+      <article class="notebook panel" id="libreta-01">
+        <header class="notebook-header">
+          <span class="notebook-number" aria-label="Libreta 01">01</span>
+          <h3>Exploración y preparación</h3>
+          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/01-exploracion.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="notebook-body">
+          <div>
+            <h4>Procedimiento</h4>
+            <ol>
+              <li>Lee los CSV y recorre las fotos. Interpreta sus nombres, normaliza los IDs y extrae dimensiones y orientación EXIF.</li>
+              <li>Une las etiquetas con las fotos de entrenamiento, valida rangos, monotonía y correspondencias, y conserva solo metadatos en prueba.</li>
+              <li>Imputa un índice de captura (<code>shot</code>) con el menor entero positivo libre del grupo cámara y suelo. Conserva la bandera <code>shot_imputado</code>.</li>
+              <li>Codifica cámaras y orientaciones con categorías fijas. Separa atributos, etiquetas e IDs. En la exploración usa una curva por suelo para estudiar percentiles y cobertura por cámara.</li>
+            </ol>
+          </div>
+          <div class="notebook-result">
+            <h4>Resultados y decisiones</h4>
+            <p>Se decodificaron las 162 fotos sin errores y la comprobación por SHA-256 encontró cero duplicados exactos. El D50 mediano fue de 1.305 mm. El análisis de cámaras y tamaños motivó aplicar la orientación EXIF y agrupar las fotos por suelo.</p>
+            <p><strong>Salidas.</strong> Nueve CSV en <code>datos/procesado/</code>, entre ellos <code>entrenamiento.csv</code>, <code>test.csv</code> y las matrices e identificadores limpios.</p>
+            <a class="text-link" href="#mod-preprocesamiento">Ir a <code>preprocesamiento.py</code></a>
+          </div>
+        </div>
+        <details class="eda-detail">
+          <summary>Cómo interpretar los percentiles y los grupos</summary>
+          <p>D10, D50 y D90 son los diámetros que encierran el 10 %, 50 % y 90 % de la masa. Se interpolaron en el eje logarítmico. Un suelo ya superaba el 10 % en 0.002 mm, así que su D10 queda por debajo del primer diámetro medido.</p>
+          <p>KMeans y PCA se aplicaron a las curvas conocidas para describir los 24 suelos. También se compararon clases de textura definidas por terciles de D50. Estos análisis usan las etiquetas y sirven para interpretar los datos. En prueba, el modelo estima la curva a partir de las fotos.</p>
+        </details>
+      </article>
+
+      <article class="notebook panel" id="libreta-02">
+        <header class="notebook-header">
+          <span class="notebook-number" aria-label="Libreta 02">02</span>
+          <h3>Validación y línea base</h3>
+          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/02-validacion-y-linea-base.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="notebook-body">
+          <div>
+            <h4>Procedimiento</h4>
+            <ol>
+              <li>Lee <code>entrenamiento.csv</code> y asigna cada <code>sample_id</code> a uno de cinco folds con <code>GroupKFold</code>, sin barajar.</li>
+              <li>Conserva juntas todas las fotos de cada suelo para evitar fuga de información entre entrenamiento y validación.</li>
+              <li>Evalúa una curva constante y la media de las curvas de entrenamiento de cada fold. Calcula una EMD por suelo y resume los errores.</li>
+            </ol>
+          </div>
+          <div class="notebook-result">
+            <h4>Resultados y decisiones</h4>
+            <dl class="mini-scores">
+              <div><dt>Curva constante</dt><dd>102.0200</dd></div>
+              <div><dt>Curva media</dt><dd>91.3661</dd></div>
+            </dl>
+            <p>Cada fold valida cuatro o cinco suelos. La EMD global da el mismo peso a cada suelo. La desviación entre folds muestra cuánto cambia el error según los suelos evaluados.</p>
+            <p><strong>Salidas.</strong> <code>particiones.csv</code>, <code>predicciones.csv</code>, <code>resumen.csv</code> y <code>configuracion.json</code> en <code>datos/procesado/validacion/</code>.</p>
+            <a class="text-link" href="#mod-validacion">Ir a <code>validacion.py</code></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="notebook panel" id="libreta-03">
+        <header class="notebook-header">
+          <span class="notebook-number" aria-label="Libreta 03">03</span>
+          <h3>Comparación de modelos</h3>
+          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/03-modelos.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="notebook-body">
+          <div>
+            <h4>Procedimiento</h4>
+            <ol>
+              <li>Reutiliza los cinco folds de la libreta 02. Carga ResNet18 con pesos de ImageNet y orienta las fotos con EXIF antes de las transformaciones a 224 px.</li>
+              <li><strong>Ridge.</strong> Congela ResNet18, promedia los embeddings de 512 atributos por suelo y ajusta <code>StandardScaler</code> y Ridge dentro de una validación interna de cuatro folds. La búsqueda prueba <code>alpha</code> 0.1, 1, 10 y 100.</li>
+              <li><strong>ResNet18 con ajuste parcial.</strong> Ajusta <code>layer4</code> y una cabeza monótona durante 20 épocas por fold. Aplica aumentos solo al entrenar, mantiene las estadísticas de BatchNorm y promedia las curvas de las fotos por suelo.</li>
+            </ol>
+          </div>
+          <div class="notebook-result">
+            <h4>Resultados y selección</h4>
+            <p>Ridge eligió <code>alpha=100</code> en los cinco folds. <code>layer4</code> mejoró la EMD de todos los folds y de 18 de los 24 suelos. Se eligió en el <strong>experimento 8</strong>, con EMD de 41.9637 frente a 57.1004 de Ridge.</p>
+            <p>El ajuste completo de la red se había descartado tras obtener 106.8646 de EMD media entre folds en el experimento 2.</p>
+            <p><strong>Salidas.</strong> Predicciones por suelo, errores por fold, hiperparámetros, tiempos y resumen en <code>datos/procesado/modelos_layer4/</code>.</p>
+            <a class="text-link" href="#mod-modelos">Ir a <code>modelos.py</code></a>
+          </div>
+        </div>
+        <figure class="score-figure">
+          <figcaption><strong>EMD local por suelo</strong> <span>Promedio en 24 suelos · Menor es mejor</span></figcaption>
+          <ul class="score-chart">
+            <li><span>Curva constante</span><span class="track"><i style="--fill: 92.75%"></i></span><b>102.0200</b></li>
+            <li><span>Curva media</span><span class="track"><i style="--fill: 83.06%"></i></span><b>91.3661</b></li>
+            <li><span>Ridge</span><span class="track"><i style="--fill: 51.91%"></i></span><b>57.1004</b></li>
+            <li class="chosen"><span>ResNet18 <code>layer4</code></span><span class="track"><i style="--fill: 38.15%"></i></span><b>41.9637</b></li>
+          </ul>
+        </figure>
+      </article>
+
+      <article class="notebook panel" id="libreta-04">
+        <header class="notebook-header">
+          <span class="notebook-number" aria-label="Libreta 04">04</span>
+          <h3>Ajuste y envío final</h3>
+          <a class="source-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/04-envio-final.ipynb">Abrir libreta <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="notebook-body">
+          <div>
+            <h4>Procedimiento</h4>
+            <ol>
+              <li>Reentrena el modelo elegido con las 127 fotos de los 24 suelos etiquetados. Usa 20 épocas, lotes de 16, semilla 42 y AdamW con tasas de 0.00001 en <code>layer4</code> y 0.001 en la cabeza, y penalización de 0.0001.</li>
+              <li>Predice las curvas de las 35 fotos de prueba, las promedia en 10 suelos y fuerza el cierre de cada curva en 100.</li>
+              <li>Valida encabezados, cobertura de IDs, finitud, rango y monotonía frente a la plantilla. Escribe las filas en el orden de la plantilla y guarda el SHA-256.</li>
+            </ol>
+          </div>
+          <div class="notebook-result">
+            <h4>Resultado reproducido</h4>
+            <p>El <strong>experimento 9</strong> generó <code>submission.csv</code> en la raíz, con 10 filas y 12 columnas. El ajuste original tomó 250.7 s y la inferencia 12.4 s en CPU. En un clon local con el ZIP y los pesos en caché se ejecutaron las cuatro libretas y se reprodujo el CSV byte a byte.</p>
+            <p><strong>Salida de trazabilidad.</strong> <code>datos/procesado/entrega/registro.json</code> guarda la configuración, los tiempos y el SHA-256 del archivo.</p>
+            <a class="text-link" href="#mod-entrega">Ir a <code>entrega.py</code></a>
+          </div>
+        </div>
+      </article>
+      <section class="delivery-example" id="ejemplo-entrega" aria-labelledby="ejemplo-entrega-titulo">
+        <div class="section-heading">
+          <p class="section-label">Ejemplo ilustrativo</p>
+          <h3 id="ejemplo-entrega-titulo">De tres fotos a una fila de <code>submission.csv</code></h3>
+          <p>Usamos un suelo ficticio para mostrar cómo la libreta 04 pasa de las fotografías a una predicción con el formato de Kaggle.</p>
+        </div>
+        <ol class="example-steps">
+          <li class="panel">
+            <h4>Preparar las fotos</h4>
+            <div class="example-photos">
+              <figure><img src="media/textura-suelo.webp" alt="" width="1200" height="400" loading="lazy"><figcaption>Foto A</figcaption></figure>
+              <figure><img src="media/textura-suelo.webp" alt="" width="1200" height="400" loading="lazy"><figcaption>Foto B</figcaption></figure>
+              <figure><img src="media/textura-suelo.webp" alt="" width="1200" height="400" loading="lazy"><figcaption>Foto C</figcaption></figure>
+            </div>
+            <p>Las tres ilustraciones representan fotos con el mismo <code>sample_id</code>. Antes de predecir, se aplica la orientación EXIF y se redimensionan a 224 × 224 px.</p>
+          </li>
+          <li class="panel">
+            <h4>Predecir por foto</h4>
+            <p>ResNet18 con ajuste de <code>layer4</code> estima 11 porcentajes acumulados por foto. Aquí se muestran tres diámetros.</p>
+            <div class="table-box" tabindex="0" role="region" aria-label="Predicciones ilustrativas por foto">
+              <table>
+                <thead><tr><th scope="col">Foto</th><th scope="col" class="num">0.2 mm</th><th scope="col" class="num">2 mm</th><th scope="col" class="num">200 mm</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">A</th><td class="num">18 %</td><td class="num">57 %</td><td class="num">100 %</td></tr>
+                  <tr><th scope="row">B</th><td class="num">27 %</td><td class="num">63 %</td><td class="num">100 %</td></tr>
+                  <tr><th scope="row">C</th><td class="num">27 %</td><td class="num">78 %</td><td class="num">100 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </li>
+          <li class="panel">
+            <h4>Promediar por suelo</h4>
+            <p>Se promedian las tres predicciones en cada diámetro. Por ejemplo, a 2 mm el promedio de 57 %, 63 % y 78 % es <strong>66 %</strong>.</p>
+            <canvas id="curva-del-ejemplo" role="img" aria-label="Curva acumulada ilustrativa del suelo, con 24 por ciento a 0.2 milímetros, 66 por ciento a 2 milímetros y 100 por ciento a 200 milímetros" hidden></canvas>
+          </li>
+          <li class="panel example-output">
+            <h4>Escribir la fila en <code>submission.csv</code></h4>
+            <p>Se coloca el identificador primero, seguido de los 11 porcentajes en el orden de la plantilla. La fila se valida con las mismas reglas que el archivo de entrega.</p>
+            <pre tabindex="0"><code id="fila-del-ejemplo">sample_id,0.002,0.0063,0.02,0.063,0.2,0.63,2,6.3,20,63,200
+SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
+          </li>
+        </ol>
+      </section>
+      <details class="archive">
+        <summary>Libretas de respaldo del desarrollo inicial</summary>
+        <ul>
+          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/01_preprocesamiento.ipynb">Preprocesamiento</a>, primera inspección de CSV, nombres de fotos y metadatos.</li>
+          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/02_limpieza.ipynb">Limpieza</a>, diagnóstico de faltantes, codificación y separación de atributos.</li>
+          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/03_eda.ipynb">Exploración</a>, curvas, percentiles y cobertura fotográfica. Estas tres libretas se integraron en la libreta 01.</li>
+          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/04_baseline_validacion.ipynb">Validación inicial</a>, embeddings congelados y Ridge con validación por suelo.</li>
+          <li><a href="https://github.com/JesusF10/soil-grain-size/blob/main/libretas/respaldo/05_entrenamiento.ipynb">Entrenamiento inicial</a>, pruebas de ajuste completo y parcial de la red. La libreta 03 compara los candidatos finales con las particiones de la 02.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="band" id="resultados" aria-labelledby="resultados-titulo">
+      <div class="shell chapter">
+        <div class="section-heading">
+          <p class="section-label">Resultados</p>
+          <h2 id="resultados-titulo">ResNet18 con ajuste parcial obtuvo la menor EMD</h2>
+          <p>Seleccionamos ResNet18 con ajuste parcial y cabeza monótona por su EMD local. La tabla pública de Kaggle aporta una segunda comparación sobre un subconjunto de los suelos de prueba.</p>
+        </div>
+        <div class="results-overview">
+          <article class="outcome">
+            <p class="outcome-model">ResNet18 · <code>layer4</code></p>
+            <strong class="outcome-value">15.1367</strong>
+            <p>puntos menos de EMD local frente a Ridge, con las mismas cinco particiones.</p>
+          </article>
+          <figure class="panel result-compare" id="comparacion-resultados">
+            <figcaption class="comparison-heading">
+              <h3>Ridge y ResNet18</h3>
+              <span>EMD · Menor es mejor</span>
+            </figcaption>
+            <fieldset class="segmented" id="opciones-resultados" hidden>
+              <legend class="sr-only">Conjunto de evaluación</legend>
+              <label><input type="radio" name="resultado" value="local" checked><span>Validación local</span></label>
+              <label><input type="radio" name="resultado" value="publico"><span>Kaggle público</span></label>
+            </fieldset>
+            <div id="grafica-resultados" hidden>
+              <ul class="comparison-bars">
+                <li data-model="ridge">
+                  <span class="comparison-name">Ridge</span><span class="result-score"></span>
+                  <span class="track" aria-hidden="true"><i></i></span>
+                </li>
+                <li data-model="resnet" class="chosen">
+                  <span class="comparison-name">ResNet18 <code>layer4</code></span><span class="result-score"></span>
+                  <span class="track" aria-hidden="true"><i></i></span>
+                </li>
+              </ul>
+              <div class="comparison-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+              <p class="sr-only" id="resumen-comparacion" aria-live="polite"></p>
+            </div>
+            <details class="comparison-table" open>
+              <summary>Ver la tabla de puntuaciones</summary>
+              <div class="table-box" tabindex="0" role="region" aria-label="Comparación de puntuaciones locales y públicas en Kaggle">
+                <table>
+                  <thead><tr><th scope="col">Modelo</th><th scope="col" class="num">EMD local ↓</th><th scope="col" class="num">Kaggle pública ↓</th></tr></thead>
+                  <tbody>
+                    <tr data-model="ridge"><th scope="row">Ridge</th><td class="num" data-series="local">57.1004</td><td class="num" data-series="publico">73.74679</td></tr>
+                    <tr data-model="resnet"><th scope="row">ResNet18 <code>layer4</code></th><td class="num" data-series="local"><strong>41.9637</strong></td><td class="num" data-series="publico"><strong>71.35592</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </figure>
+        </div>
+        <div class="two-up results-context">
+          <article class="panel">
+            <h3>Alcance de la validación</h3>
+            <p>Los folds estiman el desempeño en suelos nuevos dentro del conjunto fotografiado con las cámaras de entrenamiento. El conjunto de prueba usa cámaras distintas y el protocolo local dispone de 24 suelos etiquetados.</p>
+            <a class="text-link" href="#libreta-02">Ver el protocolo por suelo</a>
+          </article>
+          <article class="panel">
+            <h3>Cómo ampliar el experimento</h3>
+            <p>Etiquetar más suelos y fotografiar cada muestra con varias cámaras y una referencia de escala permitiría medir la transferencia a cámaras nuevas y el efecto de calibrar la escala.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" aria-labelledby="codigo-titulo">
+      <div class="shell chapter">
+        <div class="section-heading">
+          <p class="section-label">Implementación</p>
+          <h2 id="codigo-titulo">Qué hace cada módulo</h2>
+          <p>Las libretas organizan el análisis. Los módulos de <code>src/</code> concentran las funciones que se reutilizan durante el proceso.</p>
+        </div>
+        <div class="table-box module-map" tabindex="0" role="region" aria-label="Relación entre módulos y libretas">
+          <table>
+            <caption>Relación de archivos Python y etapas</caption>
+            <thead><tr><th scope="col">Archivo</th><th scope="col">Responsabilidad</th><th scope="col">Dónde se usa</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#mod-descarga"><code>datos/descargar.py</code></a></th><td>Obtiene el ZIP y extrae los datos originales.</td><td>Antes de la libreta <a href="#libreta-01">01</a>.</td></tr>
+              <tr><th scope="row"><a href="#mod-preprocesamiento"><code>src/preprocesamiento.py</code></a></th><td>Analiza nombres, metadatos y curvas. Limpia y codifica las tablas.</td><td>Preparación y limpieza en <a href="#libreta-01">01</a>. Columnas objetivo en <a href="#libreta-02">02</a>, <a href="#libreta-03">03</a> y <a href="#libreta-04">04</a>.</td></tr>
+              <tr><th scope="row"><a href="#mod-metrica"><code>src/metrica.py</code></a></th><td>EMD, pesos logarítmicos y semilla.</td><td>Semilla en <a href="#libreta-01">01</a> y <a href="#libreta-04">04</a>. EMD por medio de <code>validacion.py</code> en <a href="#libreta-02">02</a> y directamente en <a href="#libreta-03">03</a>.</td></tr>
+              <tr><th scope="row"><a href="#mod-validacion"><code>src/validacion.py</code></a></th><td>Particiones por suelo y referencias sin fotos.</td><td>Particiones y líneas base en <a href="#libreta-02">02</a>. Verificación de los folds en <a href="#libreta-03">03</a>.</td></tr>
+              <tr><th scope="row"><a href="#mod-modelos"><code>src/modelos.py</code></a></th><td>Transformaciones de imagen, Ridge, ajuste de <code>layer4</code> y curvas.</td><td>Evaluación en <a href="#libreta-03">03</a>. Ajuste e inferencia final en <a href="#libreta-04">04</a>.</td></tr>
+              <tr><th scope="row"><a href="#mod-entrega"><code>src/entrega.py</code></a></th><td>Validación, orden y escritura del CSV.</td><td>Generación del archivo en <a href="#libreta-04">04</a>.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/JesusF10/soil-grain-size/blob/main/src/__init__.py"><code>src/__init__.py</code></a></th><td>Identifica a <code>src</code> como paquete de Python.</td><td>Imports <code>from src.…</code> a lo largo de las cuatro libretas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="module-details">
+          <details id="mod-descarga">
+            <summary>Descargar y extraer los datos <code>datos/descargar.py</code></summary>
+            <div>
+              <p>Si el ZIP todavía no está en <code>datos/</code>, <code>main()</code> llama a la CLI de Kaggle. Luego verifica que los archivos no estén ya extraídos, descomprime el ZIP y lo conserva.</p>
+              <pre><code>uv run --locked python datos/descargar.py</code></pre>
+              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/datos/descargar.py#L11">Ver <code>main()</code> <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
+          <details id="mod-preprocesamiento">
+            <summary>Preparar tablas e inspeccionar fotos <code>src/preprocesamiento.py</code></summary>
+            <div>
+              <p><code>parsear_entrenamiento()</code> y <code>parsear_test()</code> separan cámara, suelo y captura. <code>normalizar_sample_id()</code> coteja los IDs con los CSV. <code>verificar_tablas()</code> revisa las curvas y la correspondencia. La limpieza combina <code>imputar_shot()</code>, <code>verificar_integridad()</code> y <code>codificar_categoricas()</code>.</p>
+              <pre><code>def metadatos(ruta: Path) -&gt; tuple[int, int, int]:
+    with Image.open(ruta) as imagen:
+        imagen.load()
+        return imagen.width, imagen.height, int(imagen.getexif().get(274, 1))</code></pre>
+              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/preprocesamiento.py#L47">Ver funciones de preparación <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
+          <details id="mod-metrica">
+            <summary>Medir el error sobre el eje logarítmico <code>src/metrica.py</code></summary>
+            <div>
+              <p><code>emd()</code> compara matrices de curvas reales y predichas. El último punto cierra la distribución, así que la suma usa los valores de la izquierda de cada uno de los diez intervalos. El módulo comparte los pesos <code>W</code> con la pérdida de entrenamiento de <code>layer4</code>.</p>
+              <pre><code>W = np.diff(np.log10(X))
+SEMILLA = 42</code></pre>
+              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/metrica.py#L11">Ver pesos y función de evaluación <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
+          <details id="mod-validacion">
+            <summary>Agrupar por suelo y evaluar las referencias <code>src/validacion.py</code></summary>
+            <div>
+              <p><code>asignar_particiones()</code> verifica que cada suelo pertenezca a un único fold. <code>evaluar_referencias()</code> calcula la curva media usando solo los suelos de ajuste y compara esta referencia con la constante.</p>
+              <pre><code>constante = np.linspace(100 / 11, 100, 11).round(2)
+# Dentro de cada fold se excluyen los suelos de validación.
+media = etiquetas.loc[folds.ne(fold)].mean().to_numpy()</code></pre>
+              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/validacion.py#L13">Ver particiones y referencias <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
+          <details id="mod-modelos">
+            <summary>Entrenar candidatos y agregar fotos <code>src/modelos.py</code></summary>
+            <div>
+              <p><code>resnet18()</code> carga el mismo extractor de partida para ambos candidatos. <code>predecir_fotos()</code> produce embeddings o curvas según el modelo recibido. <code>ajustar_ridge()</code> selecciona la regularización y <code>ajustar_layer4()</code> optimiza la EMD ponderada. La cabeza usa incrementos de masa positivos para construir una curva acumulada.</p>
+              <pre><code>def agregar_fotos(valores: NDArray, ids: pd.Series) -&gt; pd.DataFrame:
+    return (
+        pd.DataFrame(valores, index=pd.Index(ids, name="sample_id"))
+        .groupby(level=0)
+        .mean()
+    )</code></pre>
+              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/modelos.py#L121">Ver Ridge y <code>ResNetCurvas</code> <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
+          <details id="mod-entrega">
+            <summary>Verificar el CSV escrito <code>src/entrega.py</code></summary>
+            <div>
+              <p><code>validar_entrega()</code> comprueba columnas, IDs y validez de las curvas. <code>guardar_entrega()</code> respeta el orden de la plantilla y conserva cualquier CSV existente con contenido distinto. <code>validar_archivo_entrega()</code> revisa los encabezados, la longitud de las filas y el contenido al leer el archivo.</p>
+              <pre><code>from src.entrega import validar_archivo_entrega
+
+entrega = validar_archivo_entrega("submission.csv", plantilla)
+assert entrega.shape == (10, 12)</code></pre>
+              <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/src/entrega.py#L192">Ver validación y escritura <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
+        </div>
+        <p class="test-links">Las pruebas se ejecutan aparte de las libretas. Cubren la <a href="https://github.com/JesusF10/soil-grain-size/blob/main/tests/test_metrica.py">EMD</a>, la <a href="https://github.com/JesusF10/soil-grain-size/blob/main/tests/test_preprocesamiento.py">limpieza de tablas</a> y la <a href="https://github.com/JesusF10/soil-grain-size/blob/main/tests/test_entrega.py">generación y los rechazos de entregas</a>.</p>
+        <details class="archive" id="reproduccion">
+          <summary>Reproducción de la entrega</summary>
+          <p>El flujo se reprodujo en un clon local con las dependencias fijadas, el ZIP de datos y los pesos en caché. La ejecución de las cuatro libretas generó el mismo <code>submission.csv</code>, con el mismo SHA-256.</p>
+          <a class="text-link" href="https://github.com/JesusF10/soil-grain-size/blob/main/README.md#9-c%C3%B3mo-reproducirlo">Consultar los pasos de reproducción <span aria-hidden="true">↗</span></a>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <p>Soil Grain Size from Photos · Desarrollo del proyecto</p>
+      <div>
+        <a href="https://github.com/JesusF10/soil-grain-size">Repositorio <span aria-hidden="true">↗</span></a>
+        <a href="https://www.kaggle.com/competitions/soil-grain-size-from-photos/">Competencia <span aria-hidden="true">↗</span></a>
+        <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
